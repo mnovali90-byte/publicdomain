@@ -237,8 +237,23 @@ def sistema_home(radice):
 INSTAGRAM = "https://www.instagram.com/publicdomainradar"
 _LINKEDIN_A = '<a href="https://www.linkedin.com/in/marconovali" rel="me noopener" target="_blank">LinkedIn</a>'
 _IG_PIEDE = f'<a href="{INSTAGRAM}" rel="me noopener" target="_blank">Instagram</a>'
-_IG_CSS = ('<style id="ig-css">.ig-top{color:inherit;text-decoration:none;white-space:nowrap;border-bottom:1px solid var(--red,#FF4326);padding-bottom:2px}'
-           '.ig-top:hover{color:var(--red,#FF4326)}@media (max-width:900px){.ig-top{display:none}}</style>')
+TIKTOK = "https://www.tiktok.com/@publicdomainradar"   # 30/11/2026 (Marco): anche TikTok, accanto a Instagram
+_TT_PIEDE = f'<a href="{TIKTOK}" rel="me noopener" target="_blank">TikTok</a>'
+# 30/11/2026 (Marco): in testata non i due link in chiaro ma «Seguici ▾» che apre Instagram e TikTok (come il tasto lingua)
+_IG_CSS = ('<style id="ig-css">.soc{position:relative}.soc-b{font:inherit;letter-spacing:inherit;text-transform:uppercase;background:none;border:0;color:inherit;cursor:pointer;padding:6px 0;white-space:nowrap}'
+           '.soc-b span{font-size:.8em;margin-left:2px}.soc-l{display:none;position:absolute;top:100%;right:-12px;z-index:55;flex-direction:column;gap:10px;padding:12px 14px;'
+           'background:var(--paper,#F7F7F4);border:1px solid var(--ink,#0C0C10);box-shadow:0 12px 28px -14px rgba(12,12,16,.45)}'
+           '.soc.on .soc-l{display:flex}.soc-l a{color:inherit;text-decoration:none;white-space:nowrap}.soc-l a:hover,.soc-l a:focus-visible{color:var(--red,#FF4326)}'
+           '@media (hover:hover){.soc:hover .soc-l{display:flex}}@media (max-width:1100px){.soc{display:none}}</style>')
+_SOC_JS = ("<script>(()=>{const s=document.querySelector('.soc');if(!s)return;const b=s.querySelector('.soc-b');"
+           "b.onclick=e=>{e.stopPropagation();const o=s.classList.toggle('on');b.setAttribute('aria-expanded',o)};"
+           "document.addEventListener('click',()=>{s.classList.remove('on');b.setAttribute('aria-expanded','false')});"
+           "document.addEventListener('keydown',e=>{if(e.key==='Escape'){s.classList.remove('on');b.setAttribute('aria-expanded','false')}})})();</script>")
+
+
+def tasto_social(lang):
+    return (f'<div class="soc"><button type="button" class="soc-b" aria-haspopup="true" aria-expanded="false">{testo(lang, "Seguici", "Follow us")} <span>▾</span></button>'
+            f'<span class="soc-l"><a href="{INSTAGRAM}" rel="noopener" target="_blank">Instagram ↗</a><a href="{TIKTOK}" rel="noopener" target="_blank">TikTok ↗</a></span></div>')
 
 
 def sistema_instagram(radice):
@@ -255,13 +270,27 @@ def sistema_instagram(radice):
         h2 = h
         if _LINKEDIN_A in h2 and _LINKEDIN_A + " · " + _IG_PIEDE not in h2:
             h2 = h2.replace(_LINKEDIN_A, _LINKEDIN_A + " · " + _IG_PIEDE)
-        if 'class="ig-top"' not in h2 and '<button id="mbtn"' in h2:
-            h2 = h2.replace('<button id="mbtn"', f'<a class="ig-top" href="{INSTAGRAM}" rel="noopener" target="_blank">Instagram ↗</a><button id="mbtn"', 1)
+        m = _re.search(r'<html lang="(\w+)"', h2)
+        lang = m.group(1) if m and m.group(1) in ("it", "en") + NUOVE else "en"
+        h2 = _re.sub(r'<a class="ig-top"[^>]*>Instagram ↗</a>(<a class="tt-top"[^>]*>TikTok ↗</a>)?', "", h2)   # versione del 30/11 mattina: due link in chiaro
+        h2 = _re.sub(r'<div class="soc">.*?</span></div>', "", h2, count=1, flags=_re.S)                      # rifà il tasto (testi aggiornati)
+        if '<button id="mbtn"' in h2:
+            h2 = h2.replace('<button id="mbtn"', tasto_social(lang) + '<button id="mbtn"', 1)
+            if "document.querySelector('.soc')" not in h2:
+                i = h2.rfind("</body>")
+                h2 = h2[:i] + _SOC_JS + h2[i:]
         i = h2.find('id="menu"')
         if i >= 0 and 'class="ig-menu"' not in h2:
             j = h2.find("</nav>", i)
             if j > 0:
                 h2 = h2[:j] + f'<a class="ig-menu" href="{INSTAGRAM}" rel="noopener" target="_blank"><span>Instagram ↗</span></a>' + h2[j:]
+        # TikTok subito dopo Instagram, negli stessi tre posti
+        ig_piede = _LINKEDIN_A + " · " + _IG_PIEDE
+        if ig_piede in h2 and ig_piede + " · " + _TT_PIEDE not in h2:
+            h2 = h2.replace(ig_piede, ig_piede + " · " + _TT_PIEDE)
+        if 'class="tt-menu"' not in h2 and '<span>Instagram ↗</span></a>' in h2:
+            h2 = h2.replace('<span>Instagram ↗</span></a>', f'<span>Instagram ↗</span></a><a class="tt-menu" href="{TIKTOK}" rel="noopener" target="_blank"><span>TikTok ↗</span></a>', 1)
+        h2 = _re.sub(r'<style id="ig-css">.*?</style>', lambda m: _IG_CSS, h2, count=1, flags=_re.S)
         if 'id="ig-css"' not in h2 and "</head>" in h2:
             h2 = h2.replace("</head>", _IG_CSS + "</head>", 1)
         if h2 != h:
