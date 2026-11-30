@@ -2690,6 +2690,7 @@ def main():
     DATE_SITEMAP.write_text(json.dumps(nuove_date, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
     (RADICE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(righe) + "\n</urlset>\n", encoding="utf-8")
     print("home inglese principale: collegamenti sistemati in", L.sistema_home(RADICE), "pagine")   # 26/11/2026: / = inglese, /it/ = italiano
+    print("Instagram in testata, menu e piede (pagine):", L.sistema_instagram(RADICE))   # 30/11/2026
     L.salva_mancanti()
     L.salva_coppie()   # testi senza traduzione: testi/mancanti-<lingua>.json
     print(f"Pagine create: {len(voci['it'])} in italiano, {len(voci['en'])} in inglese (su {len(autori)} autori con biografia e opere)")

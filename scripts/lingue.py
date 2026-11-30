@@ -229,3 +229,42 @@ def sistema_home(radice):
             f.write_text(h2, encoding="utf-8")
             n += 1
     return n
+
+
+# 30/11/2026 (Marco): «mettiamo solo il follow a Instagram in modo visibile» (niente banner dello Shop).
+# Un passaggio finale su tutte le pagine, come sistema_home: in testata (da computer), come ultima voce del menu
+# (da telefono è lì) e accanto a LinkedIn in fondo. Si può rifare: non duplica.
+INSTAGRAM = "https://www.instagram.com/publicdomainradar"
+_LINKEDIN_A = '<a href="https://www.linkedin.com/in/marconovali" rel="me noopener" target="_blank">LinkedIn</a>'
+_IG_PIEDE = f'<a href="{INSTAGRAM}" rel="me noopener" target="_blank">Instagram</a>'
+_IG_CSS = ('<style id="ig-css">.ig-top{color:inherit;text-decoration:none;white-space:nowrap;border-bottom:1px solid var(--red,#FF4326);padding-bottom:2px}'
+           '.ig-top:hover{color:var(--red,#FF4326)}@media (max-width:900px){.ig-top{display:none}}</style>')
+
+
+def sistema_instagram(radice):
+    import re as _re
+    radice = Path(radice)
+    n = 0
+    for f in radice.rglob("*.html"):
+        rel = f.relative_to(radice).parts
+        if rel[0] in (".git", "node_modules", "docs", "scripts", "storico", "mockup", "assets") or f.name not in ("index.html", "404.html"):
+            continue
+        h = f.read_text(encoding="utf-8")
+        if 'http-equiv="refresh"' in h:
+            continue
+        h2 = h
+        if _LINKEDIN_A in h2 and _LINKEDIN_A + " · " + _IG_PIEDE not in h2:
+            h2 = h2.replace(_LINKEDIN_A, _LINKEDIN_A + " · " + _IG_PIEDE)
+        if 'class="ig-top"' not in h2 and '<button id="mbtn"' in h2:
+            h2 = h2.replace('<button id="mbtn"', f'<a class="ig-top" href="{INSTAGRAM}" rel="noopener" target="_blank">Instagram ↗</a><button id="mbtn"', 1)
+        i = h2.find('id="menu"')
+        if i >= 0 and 'class="ig-menu"' not in h2:
+            j = h2.find("</nav>", i)
+            if j > 0:
+                h2 = h2[:j] + f'<a class="ig-menu" href="{INSTAGRAM}" rel="noopener" target="_blank"><span>Instagram ↗</span></a>' + h2[j:]
+        if 'id="ig-css"' not in h2 and "</head>" in h2:
+            h2 = h2.replace("</head>", _IG_CSS + "</head>", 1)
+        if h2 != h:
+            f.write_text(h2, encoding="utf-8")
+            n += 1
+    return n

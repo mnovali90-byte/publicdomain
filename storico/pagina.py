@@ -260,6 +260,7 @@ if __name__ == "__main__":
     pagine()
     import lingue as L
     L.sistema_home(RADICE)   # home inglese principale (scripts/lingue.py)
+    L.sistema_instagram(RADICE)   # Instagram in testata, menu e piede (30/11/2026)
     L.salva_mancanti("-gia")
     L.salva_coppie("-gia")   # testi di Già pubblici senza traduzione: testi/mancanti-<lingua>-gia.json
     print(f"pagina: {len(p['opere'])} opere negli scaffali, {p['n_opere']} nella ricerca, {p['n_autori']} autori, "

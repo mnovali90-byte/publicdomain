@@ -1822,3 +1822,7 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Per l'Inferno nessun anno: le fonti danno solo date di composizione incerte. data/poster.json ora ammette anno vuoto; lo Shop e i dati del prodotto per Google lo saltano. In Già pubblici le due opere mostrano «Poster disponibile».
 - Il banner dello Shop e Instagram nel piè di pagina (27/11) NON sono in questo invio: restano in locale in attesa dell'ok di Marco.
 - Controlli a 0; screenshot computer e telefono, anche con il menu aperto.
+
+## 30/11/2026 — Instagram visibile su tutto il sito (Marco: «solo il follow a Instagram», niente banner dello Shop)
+- Banner dello Shop scartato (era rimasto in locale, eliminato). Un passaggio finale in scripts/lingue.py (sistema_instagram), dopo sistema_home in scripts/pagine.py e storico/pagina.py: «Instagram ↗» in testata accanto a MENU (da computer; sotto i 900 px si nasconde), ultima voce del menu (anche nel menu ridisegnato del radar, radar/index.html), «Instagram» accanto a LinkedIn nel piè di pagina; Instagram nei dati strutturati della home (Organization sameAs).
+- Esito: 1.508 pagine su 1.508 con testata, menu e piede; 0 doppi. Controlli a 0. Screenshot computer (home, radar, Già pubblici in tedesco) e telefono (menu aperto, piè di pagina).

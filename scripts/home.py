@@ -405,7 +405,8 @@ def pagina(lang, anno, P):
         altra = L.selettore(lang, case)
     # 25/11/2026 (analisi SEO): chi c'è dietro il sito (Organization, con Marco e il suo LinkedIn già in fondo a ogni pagina) legato al WebSite
     org = {"@type": "Organization", "@id": SITO + "/#organizzazione", "name": "Public Domain Radar", "url": SITO + "/", "logo": SITO + "/assets/favicon.svg",
-           "founder": {"@type": "Person", "name": "Marco Novali", "sameAs": "https://www.linkedin.com/in/marconovali"}}
+           "founder": {"@type": "Person", "name": "Marco Novali", "sameAs": "https://www.linkedin.com/in/marconovali"},
+           "sameAs": [L.INSTAGRAM]}   # 30/11/2026: il profilo Instagram del sito
     jsonld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [org, {"@type": "WebSite", "name": "Public Domain Radar",
               "url": t["url"], "inLanguage": lang, "description": t["descr"].format(a=anno), "publisher": {"@id": SITO + "/#organizzazione"}}]}, ensure_ascii=False) + "</script>")
     rimando = (f'<script>/* i vecchi indirizzi della home con # (filtri, schede) sono del radar, che ora sta su {t["radar"]} */\n'
