@@ -1,5 +1,5 @@
 {
- "nota": "Unico elenco dei poster (25/11/2026). Lo leggono lo Shop (scripts/pagine_paese.py) e Già pubblici («Poster disponibile» nella scheda dell'opera). qid = l'opera su Wikidata; etsy = codice dell'inserzione. calendari = i calendari da muro (27/11/2026): li leggono lo Shop e la pagina del calendario dello stesso anno.",
+ "nota": "Unico elenco dei poster (25/11/2026). Lo leggono lo Shop (scripts/pagine_paese.py) e Già pubblici («Poster disponibile» nella scheda dell'opera). qid = l'opera su Wikidata; etsy = codice dell'inserzione. calendari = i calendari da muro (27/11/2026): li leggono lo Shop e la pagina del calendario dello stesso anno. anno può mancare (null) quando non c'è una data certa da mostrare (Inferno, 30/11/2026).",
  "poster": [
   {
    "qid": "Q92640",
@@ -44,6 +44,28 @@
    "anno": 1848,
    "prezzo": 35,
    "serie": "Distant Reading"
+  },
+  {
+   "qid": "Q214371",
+   "img": "great-gatsby",
+   "etsy": "4628857728/so-we-beat-on-boats-against-the-current",
+   "frase": "So we beat on, boats against the current",
+   "opera": "The Great Gatsby",
+   "autore": "F. Scott Fitzgerald",
+   "anno": 1925,
+   "prezzo": 35,
+   "serie": null
+  },
+  {
+   "qid": "Q4509219",
+   "img": "inferno-canto-1",
+   "etsy": "4628846383/nel-mezzo-del-cammin-di-nostra-vita",
+   "frase": "Nel mezzo del cammin di nostra vita",
+   "opera": "Inferno, Canto I",
+   "autore": "Dante Alighieri",
+   "anno": null,
+   "prezzo": 35,
+   "serie": null
   }
  ],
  "calendari": [

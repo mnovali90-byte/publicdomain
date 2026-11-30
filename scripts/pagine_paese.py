@@ -706,7 +706,7 @@ def pagina_shop(lang):
     lk = lambda c: link_etsy(lang, c)
     # 25/11/2026 (analisi SEO): i poster come prodotti, con gli stessi dati che si vedono in pagina (nome, immagine, prezzo, link Etsy)
     prodotti = [{"@type": "Product", "name": f"{frase} · {opera}", "image": f"{P.SITO}/shop/img/{img}.webp",
-                 "description": T('Poster tipografico 50 × 70 cm da {opera} di {autore} ({anno}).', 'Typographic poster, 50 × 70 cm, from {opera} by {autore} ({anno}).', opera=opera, autore=autore, anno=anno),
+                 "description": T('Poster tipografico 50 × 70 cm da {opera} di {autore} ({anno}).', 'Typographic poster, 50 × 70 cm, from {opera} by {autore} ({anno}).', opera=opera, autore=autore, anno=anno).replace(" (None)", ""),
                  "brand": {"@type": "Brand", "name": "Public Domain Radar"},
                  "offers": {"@type": "Offer", "url": lk(cod), "price": prezzo, "priceCurrency": "EUR", "availability": "https://schema.org/MadeToOrder"}}
                 for img, cod, frase, opera, autore, anno, prezzo, serie in POSTER if prezzo]
@@ -748,7 +748,7 @@ def pagina_shop(lang):
         card.append(f'<article class="item"><a class="wall" href="{lk(cod)}" rel="noopener" target="_blank">'
                     f'<img src="/shop/img/{img}.webp" width="900" height="1260" loading="lazy" alt="{esc(alt)}"></a>'
                     f'<div class="info"><h3>{esc(frase)}</h3><span class="price">{f"{prezzo} €" if prezzo else ""}</span>'
-                    f'<p class="who"><em>{esc(opera)}</em> · {esc(autore)} · {anno}{(" · " + T("serie ", "") + esc(serie) + T("", " series")) if serie else ""}</p></div>'
+                    f'<p class="who"><em>{esc(opera)}</em> · {esc(autore)}{f" · {anno}" if anno else ""}{(" · " + T("serie ", "") + esc(serie) + T("", " series")) if serie else ""}</p></div>'
                     f'<a class="buy" href="{lk(cod)}" rel="noopener" target="_blank"><span>{T("Acquista su Etsy", "Buy on Etsy")}</span><span>→</span></a></article>\n')
     out.append(sezione(T("I poster", "The posters"), f'<a href="{ETSY}" rel="noopener" target="_blank">{T("Tutto il negozio su Etsy ↗", "The whole shop on Etsy ↗")}</a>',
                        f'<div class="shopgrid">\n{"".join(card)}</div>\n'))

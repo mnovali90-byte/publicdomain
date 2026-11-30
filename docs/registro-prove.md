@@ -1816,3 +1816,9 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Dati in un posto solo: data/poster.json, nuova lista «calendari» (titolo, anno, codice Etsy, prezzo). Prezzo 30 € (indicato da Marco), anche nei dati strutturati del prodotto per Google.
 - Dove: Shop in tutte e cinque le lingue, sezione «Il calendario 2027» prima dei poster (copertina, formato A4 orizzontale 297 × 210 mm, copertina e 12 mesi, stampa su richiesta con Gelato: dati dell'inserzione); pagina del calendario anniversari dello stesso anno (/calendario/2027/ e versioni nelle altre lingue), riquadro «Da appendere al muro» sotto i tasti .ics e CSV. Blocco unico in scripts/pagine_paese.py (striscia_calendario, CSS_CALBOX), usato anche da scripts/calendario.py.
 - Testi tedeschi, francesi e spagnoli aggiunti al catalogo (mancanti: 0). Controlli: prova_regole, controllo_pagine, confronto con la fotografia, controllo spazi a 0. Screenshot computer e telefono, anche con il menu aperto: nessuna sovrapposizione.
+
+## 30/11/2026 — Due poster nuovi nello Shop (richiesta di Marco)
+- «So we beat on, boats against the current» (The Great Gatsby, F. Scott Fitzgerald, 1925; Wikidata Q214371; Etsy 4628857728) e «Nel mezzo del cammin di nostra vita» (Inferno, Canto I, Dante Alighieri; Wikidata Q4509219, l'Inferno; Etsy 4628846383). 35 € l'uno. Immagini dai PDF di stampa 50×70 mandati da Marco (shop/img/great-gatsby.webp, inferno-canto-1.webp, 900×1260).
+- Per l'Inferno nessun anno: le fonti danno solo date di composizione incerte. data/poster.json ora ammette anno vuoto; lo Shop e i dati del prodotto per Google lo saltano. In Già pubblici le due opere mostrano «Poster disponibile».
+- Il banner dello Shop e Instagram nel piè di pagina (27/11) NON sono in questo invio: restano in locale in attesa dell'ok di Marco.
+- Controlli a 0; screenshot computer e telefono, anche con il menu aperto.
