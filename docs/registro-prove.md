@@ -1832,3 +1832,8 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Errore mio trovato negli screenshot: con «Instagram ↗» in testata, tra 900 e 1.240 px di larghezza il testo centrale della testata toccava i tasti lingua (es. «DEUTSCHLANDIT»). Era già online dalla pubblicazione delle 11:20. Corretto: i link social in testata compaiono solo da 1.241 px in su; sotto restano nel menu e nel piè di pagina.
 - 1.508 pagine su 1.508 con testata, menu e piede; 0 doppi. Controlli a 0.
 - Marco: due link in chiaro in testata sono troppo. Sostituiti con un tasto «Seguici ▾» (de «Folge uns», fr «Suivez-nous», es «Síguenos», en «Follow us») che apre Instagram e TikTok, come il tasto lingua: si apre al clic (e al passaggio del mouse), si chiude cliccando fuori o con Esc. In testata da 1.101 px in su; sotto resta nel menu e nel piè di pagina. Tolti i link in chiaro della mattina. 1.508 pagine su 1.508, 0 doppi, controlli a 0. Pubblicato con il sì di Marco («Sì ma...»).
+
+## 01/12/2026 — Rinfresco di dicembre («Aggiorna autori», aggiorna.yml): NON partito
+- Promemoria del 23/11: il giro programmato doveva partire oggi alle 5:17 UTC (6:17 in Italia, cron "17 5 1 1,4,7,10,12 *").
+- Controllo alle 8:32 UTC: nessun giro di aggiorna.yml oggi (ultimo: 19/11, lanciato a mano). Il flusso di lavoro è attivo e il cron è giusto. GitHub avverte che i giri programmati possono ritardare o saltare quando i suoi server sono carichi; anche gli altri giri programmati risultano irregolari (Storico: ultimo programmato il 16/11, quello del 2/12 non ancora dovuto).
+- Niente lanciato: per regola serve l'ok di Marco. Proposta: aspettare fino al primo pomeriggio e, se non parte, lanciarlo a mano con «Run workflow» (stesso giro, nessuna differenza nei dati).
