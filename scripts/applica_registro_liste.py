@@ -147,6 +147,21 @@ def main():
         if tenute != d.get("opere", []):
             d["opere"] = tenute
             Path(f).write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    # 2/12/2026: anche le opere spostate nei giri PRIMA tornano nella lista d'arrivo. Prima rientravano solo se erano
+    # ancora nella lista d'origine: quando il giro rifà la lista d'arrivo da Wikidata (che le dà nell'anno sbagliato) e
+    # la lista d'origine non le ha più, sparivano da tutte e due (Noce i dnie e Il 35 maggio, us-2028, rinfresco del 2/12)
+    try:
+        sp_prima = json.loads((DATA / "registro" / "liste_spostati.json").read_text(encoding="utf-8")).get("usa_spostate", [])
+    except Exception:
+        sp_prima = []
+    ora = {x["qid"] for x in usa_attesa}
+    for x in sp_prima:
+        m = man.get(x.get("qid")) or {}
+        if x.get("qid") in ora or m.get("esito") != "sposta" or not x.get("opera") or not str(x.get("a", "")).startswith("us-"):
+            continue
+        dest = int(x["a"][3:])
+        if (DATA / f"us-{dest}.json").exists():
+            usa_arrivi.setdefault(dest, []).append(x["opera"])
     for dest, nuove in usa_arrivi.items():
         p = DATA / f"us-{dest}.json"
         d = json.loads(p.read_text(encoding="utf-8"))
