@@ -10,7 +10,9 @@ import glob, json, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
-UA = {"User-Agent": "PublicDomainRadar/1.0 (https://publicdomainradar.com; open data project)"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import paesi_wikidata as PW  # noqa: E402  paesi alleati riconosciuti dal codice, non dal nome (2/12/2026)
+UA ={"User-Agent": "PublicDomainRadar/1.0 (https://publicdomainradar.com; open data project)"}
 
 
 def sparql(q):
@@ -36,13 +38,13 @@ def main():
         ok = True
         for i in range(0, len(manca), 150):
             v = " ".join("wd:" + a["wikidata"] for a in manca[i:i + 150])
-            r = sparql(f"""SELECT ?a ?paeseLabel WHERE {{ VALUES ?a {{ {v} }} ?a wdt:P27 ?paese.
+            r = sparql(f"""SELECT ?a ?paese ?paeseLabel WHERE {{ VALUES ?a {{ {v} }} ?a wdt:P27 ?paese.
               SERVICE wikibase:label {{ bd:serviceParam wikibase:language "it,en,mul". }} }}""")
             if r is None:
                 ok = False; break
             for x in r:
                 q = x["a"]["value"].rsplit("/", 1)[-1]
-                l = x.get("paeseLabel", {}).get("value")
+                l = PW.nome(PW.codice(x.get("paese", {}).get("value")), x.get("paeseLabel", {}).get("value"))
                 if l and not re.fullmatch(r"Q\d+", l):
                     trovati.setdefault(q, [])
                     if l not in trovati[q]:

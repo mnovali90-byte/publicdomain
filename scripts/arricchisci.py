@@ -33,6 +33,7 @@ import urllib.parse
 import urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import regola_lista  # noqa: E402  regola su chi è uno scrittore (18/11/2026)
+import paesi_wikidata as PW  # noqa: E402  paesi alleati riconosciuti dal codice, non dal nome (2/12/2026)
 
 USER_AGENT = "PublicDomainTool/0.1 (https://github.com/mnovali90-byte/publicdomain)"
 DATA_DIR = pathlib.Path(__file__).resolve().parent.parent / "data"
@@ -84,7 +85,7 @@ def dati_base(codici):
     paesi di cittadinanza, lingue. {codice: {...}}"""
     valori = " ".join("wd:" + c for c in codici)
     q = f"""
-SELECT ?a ?it ?en ?es ?de ?fr ?img ?paeseLabel ?linguaLabel WHERE {{
+SELECT ?a ?it ?en ?es ?de ?fr ?img ?paese ?paeseLabel ?linguaLabel WHERE {{
   VALUES ?a {{ {valori} }}
   OPTIONAL {{ ?pit schema:about ?a ; schema:isPartOf <https://it.wikipedia.org/> ; schema:name ?it }}
   OPTIONAL {{ ?pen schema:about ?a ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?en }}
@@ -105,6 +106,8 @@ SELECT ?a ?it ?en ?es ?de ?fr ?img ?paeseLabel ?linguaLabel WHERE {{
             d["img"] = urllib.parse.unquote(r["img"]["value"].rsplit("/", 1)[-1])
         for chiave, campo in (("paesi", "paeseLabel"), ("lingue", "linguaLabel")):
             v = r.get(campo, {}).get("value")
+            if chiave == "paesi":
+                v = PW.nome(PW.codice(r.get("paese", {}).get("value")), v)
             if v and not re.fullmatch(r"Q\d+", v) and v not in d[chiave]:
                 d[chiave].append(v)
     return out

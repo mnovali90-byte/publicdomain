@@ -35,6 +35,7 @@ CARTELLA = "data/storico"
 OCCUPAZIONI = "wd:Q36180 wd:Q49757 wd:Q214917 wd:Q6625963 wd:Q4853732 wd:Q482980 wd:Q1930187 wd:Q11774202 wd:Q18844224"
 RADICI = "wd:Q7725634 wd:Q47461344"          # opera letteraria, opera scritta
 import regole as R  # noqa: E402  (regole per paese in un posto solo)
+import paesi_wikidata as PW  # noqa: E402  paesi alleati riconosciuti anche dal codice, non solo dal nome (2/12/2026)
 ANNO_USA = R.pubblicate_libere_usa_nel(date.today().year)   # 2026 -> 1930
 ANNO_UE = R.morti_liberi_nel(date.today().year, "it")      # 2026 -> 1955 (morti entro quest'anno: liberi)
 ANTICHI = 1800
@@ -180,8 +181,9 @@ def info_autori(qids, budget_fine):
             break
         v = " ".join("wd:" + q for q in da_fare[i:i + 150])
         r = sparql_o_errore(f"""SELECT ?a (GROUP_CONCAT(DISTINCT STR(YEAR(?m)); separator="|") AS ?morti)
-          (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?cit) WHERE {{ VALUES ?a {{ {v} }}
-          OPTIONAL {{ ?a wdt:P570 ?m }} OPTIONAL {{ ?a wdt:P27 ?c. ?c rdfs:label ?cl FILTER(LANG(?cl)="en") }} }} GROUP BY ?a""")
+          (GROUP_CONCAT(DISTINCT ?cl; separator="|") AS ?cit) (GROUP_CONCAT(DISTINCT STR(?c); separator="|") AS ?codici)
+          WHERE {{ VALUES ?a {{ {v} }} OPTIONAL {{ ?a wdt:P570 ?m }}
+          OPTIONAL {{ ?a wdt:P27 ?c. OPTIONAL {{ ?c rdfs:label ?cl FILTER(LANG(?cl)="en") }} }} }} GROUP BY ?a""")
         if r is None:
             time.sleep(10)
             continue
@@ -190,7 +192,9 @@ def info_autori(qids, budget_fine):
             morti = sorted({int(y) for y in (val(x, "morti") or "").split("|") if re.fullmatch(r"-?\d+", y)})
             cit = {c for c in (val(x, "cit") or "").split("|") if c}
             # «alleato» = cittadinanza di una Potenza alleata (scripts/regole.py): serve per la nota sul Trattato di pace
-            cache[k] = {"d": oggi.isoformat(), "morti": morti, "alleato": 1 if R.paesi_alleati(sorted(cit)) else 0, "v": 3}
+            codici = [PW.codice(c) for c in (val(x, "codici") or "").split("|") if c]
+            alleato = R.paesi_alleati(sorted(cit)) or PW.alleato_da_codici(codici)
+            cache[k] = {"d": oggi.isoformat(), "morti": morti, "alleato": 1 if alleato else 0, "v": 3}
         time.sleep(1)
     json.dump(cache, open(f, "w", encoding="utf8"), separators=(",", ":"))
     return {q: cache[q] for q in qids if q in cache}
