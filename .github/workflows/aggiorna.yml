@@ -99,6 +99,9 @@ jobs:
       - name: Registro delle opere (anni USA e coautori decisi con la regola unica)
         if: ${{ !cancelled() }}
         run: python storico/registro_opere.py
+      - name: "Già pubblici congelato: le opere già dentro restano com'erano (storico/congela.py, Marco 3/12/2026)"
+        if: ${{ !cancelled() }}
+        run: python storico/congela.py
       - name: Crea le pagine degli autori e la sitemap
         if: ${{ !cancelled() }}   # se il giro viene annullato non si salva niente (19/11/2026: un giro annullato aveva salvato dati a metà)
         run: python scripts/pagine.py

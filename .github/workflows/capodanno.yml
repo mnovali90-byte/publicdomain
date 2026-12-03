@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: "Già pubblici congelato: le opere già dentro restano com'erano (storico/congela.py, Marco 3/12/2026)"
+        run: python storico/congela.py
       - name: Già pubblici (pagina e dati)
         run: python storico/pagina.py
       - name: Pagine del sito (home, schede, pagine dell'anno)

@@ -30,6 +30,9 @@ jobs:
           BUDGET_MINUTI_WIKIDATA: "75"
           BUDGET_MINUTI_VISITE: "35"
         run: python storico/storico.py
+      - name: "Già pubblici congelato: le opere già dentro restano com'erano (storico/congela.py, Marco 3/12/2026)"
+        if: ${{ !cancelled() }}
+        run: python storico/congela.py
       - name: Salva i dati nel repository
         if: ${{ !cancelled() }}   # salva quello che è stato prodotto, ma non se il giro viene annullato
         run: |

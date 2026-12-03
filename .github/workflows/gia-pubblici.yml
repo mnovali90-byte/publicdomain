@@ -61,6 +61,8 @@ jobs:
         run: python storico/applica_registro.py
       - name: "Registro delle opere: coautori decisi con la regola unica (storico/registro_opere.py)"
         run: python storico/registro_opere.py
+      - name: "Già pubblici congelato: le opere già dentro restano com'erano (storico/congela.py, Marco 3/12/2026)"
+        run: python storico/congela.py
       - name: Dati e pagine
         run: python storico/pagina.py
       - name: Schede autore (lo stato USA opera per opera dipende dagli anni verificati)
@@ -79,5 +81,6 @@ jobs:
             bash scripts/salva.sh "Cambi di stato da approvare $(date -u +%Y-%m-%d) (niente pubblicato)"
             exit 1
           fi
+          python storico/congela.py --aggiungi   # pubblicazione riuscita: le opere nuove entrano fra le congelate
           git add -A data/storico data/registro/opere.json data/registro/mpf.json gia-pubblici en/already-public autore en/author assets/regole.js data/fotografia.json.gz docs/cambi-da-approvare.md
           bash scripts/salva.sh "Già pubblici: pagina e dati del $(date -u +%Y-%m-%d)"
