@@ -1,8 +1,8 @@
-# Cambi di stato da approvare (2026-12-03)
+# Cambi di stato da approvare (2026-12-04)
 
 Fotografia 2026 → 2026. Cambi attesi (passa l'anno): 0. Opere o autori nuovi o tolti: 89.
 
-**DA APPROVARE: il giro non ha pubblicato.** 7 cambi di stato. Impronta: `85cfee6bf44e`
+**Approvati** 7 cambi di stato. Impronta: `85cfee6bf44e`
 
 | Tipo | Titolo | Paese | Prima | Dopo | Perché |
 |---|---|---|---|---|---|
