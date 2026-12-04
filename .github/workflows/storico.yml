@@ -2,7 +2,7 @@ name: Aggiorna lo Storico (opere già libere)
 
 on:
   schedule:
-    - cron: "23 4 2 * *"   # una volta al mese, il 2 (decisione di Marco, 20/11/2026): il contenuto cambia il 1° gennaio, l'ordine per visite ogni mese
+    - cron: "23 4 2 * *"   # una volta al mese, il 2: SOLO le visite (ordine e scaffali). Il catalogo non si riscarica (decisione di Marco, 04/12/2026)
   workflow_dispatch:        # pulsante "Run workflow" per lanciarlo a mano
   push:                     # lancio a mano anche da qui: si cambia la data in storico/avvia.txt
     paths:
@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Prova delle richieste a Wikidata (scripts/prova_query_storico.py, 04/12/2026)
         run: python scripts/prova_query_storico.py
-      - name: Opere libere negli USA, con le visite della settimana
+      - name: Visite della settimana (ordine delle opere e scaffali; il catalogo NON si riscarica, Marco 4/12/2026)
         id: storico
         env:
           BUDGET_MINUTI_WIKIDATA: "75"
@@ -43,7 +43,7 @@ jobs:
           # 04/12/2026: se lo Storico non ha finito si salvano solo i pezzi scaricati (il giro dopo riparte da lì),
           # con un titolo che lo dice; il giro resta ROSSO e Già pubblici non riparte.
           if [ "${{ steps.storico.outcome }}" = "success" ]; then
-            bash scripts/salva.sh "Storico: dati del $(date -u +%Y-%m-%d)"
+            bash scripts/salva.sh "Storico: visite del $(date -u +%Y-%m-%d)"
           else
             bash scripts/salva.sh "Storico NON finito $(date -u +%Y-%m-%d): salvati solo i pezzi scaricati, ricerca non aggiornata"
           fi

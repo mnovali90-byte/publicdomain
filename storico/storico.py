@@ -278,6 +278,75 @@ def scrivi_ricerca(ops):
     return len(autori), len(lettere), peso
 
 
+def visite_e_playlist(misurate, precedenti, ini, fine, mancanti):
+    """Visite della settimana su Wikipedia per le opere più note, poi opere.json e playlist.json (ordine e scaffali).
+    Non tocca anni, autori né stati. Restituisce True se le visite sono state misurate tutte."""
+    # PLAYLIST: visite solo per le più note
+    esaurito = False
+    try:
+        wiki = pagine_wiki(o["qid"] for o in misurate)
+    except RichiestaSbagliata:   # errore nel programma: il giro si ferma rosso (04/12/2026)
+        raise
+    except Exception as e:
+        print("pagine Wikipedia non lette:", e); wiki = {}
+    for o in misurate:
+        w = wiki.get(o["qid"], {})
+        w.setdefault("en", o.get("wiki_en")); w.setdefault("it", o.get("wiki_it"))
+        o["_wiki"] = w
+    from concurrent.futures import ThreadPoolExecutor
+    inizio_vis = time.time()
+
+    def misura(o):
+        return {l: visite_settimana(l, o["_wiki"].get(l), ini, fine) for l in LINGUE_VISITE}
+    with ThreadPoolExecutor(max_workers=6) as pool:   # sei pagine alla volta: l'API di Wikimedia lo regge
+        for i in range(0, len(misurate), 60):
+            blocco = misurate[i:i + 60]
+            if not esaurito and time.time() - inizio_vis > BUDGET_VISITE * 60:
+                esaurito = True
+            if not esaurito:
+                try:
+                    for o, v in zip(blocco, pool.map(misura, blocco)):
+                        for l in LINGUE_VISITE:
+                            o["visite_" + l] = v[l]
+                except Exception as e:           # qualunque guaio: si smette di misurare, ma si salva quello che c'è
+                    print("misura interrotta:", e); esaurito = True
+            if esaurito:
+                for o in blocco:
+                    vecchio = precedenti.get(o["qid"], {})
+                    for l in LINGUE_VISITE:
+                        o["visite_" + l] = vecchio.get("visite_" + l)
+    for o in misurate:
+        o.pop("_wiki", None)
+        o["visite_sett"] = sum(o.get("visite_" + l) or 0 for l in LINGUE_VISITE)
+    misurate.sort(key=lambda o: (-o["visite_sett"], -o["pagine"]))
+
+    meta = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "settimana": [ini.isoformat(), fine.isoformat()], "interrotto_per_tempo": esaurito, "periodi_mancanti": mancanti,
+            "regola": f"USA: opere pubblicate fino al {ANNO_A} (95 anni compiuti), compreso tutto ciò che è più antico",
+            "fonte": "Wikidata (CC0), Wikipedia (visite)",
+            "copertura": f"ricerca: le opere con anno su Wikidata e una pagina Wikipedia, più tutte le opere scritte degli scrittori morti "
+                         f"entro il {R.morti_liberi_nel(date.today().year, 'it')} e degli autori delle opere più note, se libere in almeno un paese; "
+                         f"playlist e visite: le {MAX_VISITE} più note"}
+    json.dump({**meta, "opere": [{k: v for k, v in o.items() if k not in ("wiki_en", "wiki_it")} for o in misurate]},
+              open(f"{USCITA}/opere.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({**meta, **costruisci_playlist(misurate)}, open(f"{USCITA}/playlist.json", "w", encoding="utf8"),
+              ensure_ascii=False, separators=(",", ":"))
+    return not esaurito
+
+
+def solo_visite():
+    """Giro mensile normale (decisione di Marco, 04/12/2026): Già pubblici è congelato e le opere nuove le aggiunge il
+    giro di Capodanno dalle liste del sito, quindi ogni mese NON si riscarica il catalogo da Wikidata. Si rifanno solo
+    le visite (ordine delle opere e scaffali) per le opere già in data/storico/opere.json. La ricerca non si tocca.
+    Il riscaricamento completo si fa solo a mano: STORICO_COMPLETO=1."""
+    d = json.load(open(f"{USCITA}/opere.json", encoding="utf8"))
+    precedenti = {o["qid"]: o for o in d["opere"]}
+    misurate = [dict(o) for o in d["opere"]]
+    ini, fine = finestra()
+    tutte = visite_e_playlist(misurate, precedenti, ini, fine, d.get("periodi_mancanti", []))
+    print(f"solo visite: {len(misurate)} opere; visite aggiornate: {tutte}; catalogo e ricerca NON riscaricati")
+
+
 def main():
     inizio = time.time()
     os.makedirs(USCITA, exist_ok=True)
@@ -425,60 +494,15 @@ def main():
         if x.get("lingua"): o["lingua"] = x["lingua"]
         o["generi"] = x.get("generi", [])
 
-    # PLAYLIST: visite solo per le più note
-    misurate, esaurito = ops[:MAX_VISITE], False
-    try:
-        wiki = pagine_wiki(o["qid"] for o in misurate)
-    except RichiestaSbagliata:   # errore nel programma: il giro si ferma rosso (04/12/2026)
-        raise
-    except Exception as e:
-        print("pagine Wikipedia non lette:", e); wiki = {}
-    for o in misurate:
-        w = wiki.get(o["qid"], {})
-        w.setdefault("en", o.get("wiki_en")); w.setdefault("it", o.get("wiki_it"))
-        o["_wiki"] = w
-    from concurrent.futures import ThreadPoolExecutor
-    inizio_vis = time.time()
-
-    def misura(o):
-        return {l: visite_settimana(l, o["_wiki"].get(l), ini, fine) for l in LINGUE_VISITE}
-    with ThreadPoolExecutor(max_workers=6) as pool:   # sei pagine alla volta: l'API di Wikimedia lo regge
-        for i in range(0, len(misurate), 60):
-            blocco = misurate[i:i + 60]
-            if not esaurito and time.time() - inizio_vis > BUDGET_VISITE * 60:
-                esaurito = True
-            if not esaurito:
-                try:
-                    for o, v in zip(blocco, pool.map(misura, blocco)):
-                        for l in LINGUE_VISITE:
-                            o["visite_" + l] = v[l]
-                except Exception as e:           # qualunque guaio: si smette di misurare, ma si salva quello che c'è
-                    print("misura interrotta:", e); esaurito = True
-            if esaurito:
-                for o in blocco:
-                    vecchio = precedenti.get(o["qid"], {})
-                    for l in LINGUE_VISITE:
-                        o["visite_" + l] = vecchio.get("visite_" + l)
-    for o in misurate:
-        o.pop("_wiki", None)
-        o["visite_sett"] = sum(o.get("visite_" + l) or 0 for l in LINGUE_VISITE)
-    misurate.sort(key=lambda o: (-o["visite_sett"], -o["pagine"]))
-
-    meta = {"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "settimana": [ini.isoformat(), fine.isoformat()], "interrotto_per_tempo": esaurito, "periodi_mancanti": mancanti,
-            "regola": f"USA: opere pubblicate fino al {ANNO_A} (95 anni compiuti), compreso tutto ciò che è più antico",
-            "fonte": "Wikidata (CC0), Wikipedia (visite)",
-            "copertura": f"ricerca: le opere con anno su Wikidata e una pagina Wikipedia, più tutte le opere scritte degli scrittori morti "
-                         f"entro il {R.morti_liberi_nel(date.today().year, 'it')} e degli autori delle opere più note, se libere in almeno un paese; "
-                         f"playlist e visite: le {MAX_VISITE} più note"}
-    json.dump({**meta, "opere": [{k: v for k, v in o.items() if k not in ("wiki_en", "wiki_it")} for o in misurate]},
-              open(f"{USCITA}/opere.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({**meta, **costruisci_playlist(misurate)}, open(f"{USCITA}/playlist.json", "w", encoding="utf8"),
-              ensure_ascii=False, separators=(",", ":"))
+    misurate = ops[:MAX_VISITE]
+    esaurito = not visite_e_playlist(misurate, precedenti, ini, fine, mancanti)
     n_aut, n_file, peso = scrivi_ricerca(ops)
     print(f"ricerca: {len(ops)} opere, {n_aut} autori, {n_file} file, {peso/1e6:.1f} MB in tutto "
           f"(la pagina ne scarica uno alla volta); visite aggiornate: {not esaurito}")
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("STORICO_COMPLETO") == "1":
+        main()
+    else:
+        solo_visite()

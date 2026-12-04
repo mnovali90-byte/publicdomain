@@ -54,6 +54,13 @@ Sulla pagina della lista USA un'opera ha uno di tre stati:
 | 23/11/2026 | Verifica a mano «discorde»: quando una fonte terza contraddice le biblioteche, l'autore resta nella lista con l'avviso «da verificare, le fonti non concordano» (regole.voce_morte, un posto solo per registro e liste) | necrologio di luglio 1957 contro GND e Library of Congress 1958 | Nanduri Venkata Subbarao, Q6963402 |
 | 23/11/2026 | Una verifica a mano senza due fonti terze si toglie e l'autore torna allo stato delle fonti automatiche (la vecchia verifica resta in «verifiche_tolte», con quello che si è trovato) | le verifiche a mano del 09/11 usavano Wikipedia | Marcel Romanescu, Q20738418 |
 
+## Già pubblici: congelato, niente riscaricamento mensile
+
+| Data | Regola | Motivo | Caso che l'ha fatta nascere |
+|---|---|---|---|
+| 03/12/2026 | Già pubblici è congelato: per le opere già dentro anno, anno Duke e autori restano com'erano (storico/congela.py); ogni anno entrano solo i titoli nuovi; correzioni di opere già dentro solo a mano, con il sì di Marco (decisione di Marco) | lo Storico del 3/12 ha cambiato 213 stati su 38 opere senza un motivo vero | fiabe dei Grimm senza anno, Zezé |
+| 04/12/2026 | Il giro mensile dello Storico rifà solo le visite (ordine e scaffali) e NON riscarica il catalogo da Wikidata; le opere nuove le aggiunge il giro di Capodanno dalle liste del sito; il riscaricamento completo si fa solo a mano (STORICO_COMPLETO=1), con una prova prima (decisione di Marco: «che senso ha aggiornare un catalogo storico se sappiamo che sono già di pubblico dominio?») | con il catalogo congelato il riscaricamento non cambia i contenuti, ma ogni mese rischia di romperli (1-4/12: richiesta rotta, anni persi, tempi scaduti) | docs/registro-prove.md, 04/12/2026 |
+
 ## Contenuti d'odio (nazismo, fascismo, razzismo, antisemitismo)
 
 | Data | Regola | Motivo | Caso |
