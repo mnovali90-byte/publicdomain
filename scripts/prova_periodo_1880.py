@@ -124,48 +124,54 @@ def segna(anno, prova, esito, sec, righe, nota=""):
     print(json.dumps(r, ensure_ascii=False), flush=True)
 
 
-for y in ANNI:
-    for nome, q in (("A  richiesta n. 1 di oggi", q_A(y)), ("B  con l'intervallo di date vero", q_B(y))):
-        e, s, r = chiedi(q)
-        segna(y, nome, e, s, r)
-    # C: due passi
-    e, s, r = chiedi(q_C1(y))
-    segna(y, "C1 solo le opere, tutti i tipi", e, s, r)
-    if r is not None:
-        qids = sorted({x["w"]["value"].rsplit("/", 1)[-1] for x in r})
-        tot, ok, peggiore, righe2 = 0.0, True, 0.0, []
-        for i in range(0, len(qids), 200):
-            e2, s2, r2 = chiedi(q_C2(qids[i:i + 200]))
-            tot += s2; peggiore = max(peggiore, s2)
-            if r2 is None:
-                ok = False
-            else:
-                righe2 += r2
-        segna(y, "C2 dettagli a gruppi di 200", "ok" if ok else "almeno un gruppo non ha risposto", round(tot, 1), righe2,
-              f"{(len(qids) + 199) // 200} gruppi, il più lento {peggiore} s")
-    # D: un tipo alla volta
-    tot, tutte, falliti = 0.0, set(), []
-    for c in CLASSI:
-        e, s, r = chiedi(q_C1(y, c))
-        tot += s
-        if r is None:
-            falliti.append(f"{c} ({e}, {s} s)")
-        else:
-            tutte |= {x["w"]["value"] for x in r}
-    segna(y, "D  solo le opere, un tipo alla volta", "ok" if not falliti else "alcuni tipi non hanno risposto", round(tot, 1),
-          [{"w": {"value": w}} for w in tutte], ("non hanno risposto: " + ", ".join(falliti)) if falliti else "")
-    for nome, q in (("E2 richiesta n. 2 di oggi", q_E2(y, False)), ("E2 con l'intervallo vero", q_E2(y, True)),
-                    ("E3 richiesta n. 3 di oggi", q_E3(y, False)), ("E3 con l'intervallo vero", q_E3(y, True))):
-        e, s, r = chiedi(q)
-        segna(y, nome, e, s, r)
 
-os.makedirs(USCITA, exist_ok=True)
-json.dump(risultati, open(os.path.join(USCITA, "1880.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
-with open(os.path.join(USCITA, "1880.md"), "w", encoding="utf8") as f:
-    f.write(f"# Prova della richiesta per anno dello Storico ({time.strftime('%Y-%m-%d %H:%M')} UTC)\n\n")
-    f.write("Scritto da scripts/prova_periodo_1880.py. Non cambia il sito. Confronto: il 19/11 il 1879 aveva 1.300 opere.\n\n")
-    f.write("| Anno | Prova | Esito | Secondi | Righe | Opere | Nota |\n|---|---|---|---|---|---|---|\n")
-    for r in risultati:
-        f.write(f"| {r['anno']} | {r['prova']} | {r['esito']} | {r['secondi']} | {r['righe'] if r['righe'] is not None else '–'} "
-                f"| {r['opere'] if r['opere'] is not None else '–'} | {r['nota']} |\n")
-print("scritto docs/prova-storico/1880.md")
+def main():
+    for y in ANNI:
+        for nome, q in (("A  richiesta n. 1 di oggi", q_A(y)), ("B  con l'intervallo di date vero", q_B(y))):
+            e, s, r = chiedi(q)
+            segna(y, nome, e, s, r)
+        # C: due passi
+        e, s, r = chiedi(q_C1(y))
+        segna(y, "C1 solo le opere, tutti i tipi", e, s, r)
+        if r is not None:
+            qids = sorted({x["w"]["value"].rsplit("/", 1)[-1] for x in r})
+            tot, ok, peggiore, righe2 = 0.0, True, 0.0, []
+            for i in range(0, len(qids), 200):
+                e2, s2, r2 = chiedi(q_C2(qids[i:i + 200]))
+                tot += s2; peggiore = max(peggiore, s2)
+                if r2 is None:
+                    ok = False
+                else:
+                    righe2 += r2
+            segna(y, "C2 dettagli a gruppi di 200", "ok" if ok else "almeno un gruppo non ha risposto", round(tot, 1), righe2,
+                  f"{(len(qids) + 199) // 200} gruppi, il più lento {peggiore} s")
+        # D: un tipo alla volta
+        tot, tutte, falliti = 0.0, set(), []
+        for c in CLASSI:
+            e, s, r = chiedi(q_C1(y, c))
+            tot += s
+            if r is None:
+                falliti.append(f"{c} ({e}, {s} s)")
+            else:
+                tutte |= {x["w"]["value"] for x in r}
+        segna(y, "D  solo le opere, un tipo alla volta", "ok" if not falliti else "alcuni tipi non hanno risposto", round(tot, 1),
+              [{"w": {"value": w}} for w in tutte], ("non hanno risposto: " + ", ".join(falliti)) if falliti else "")
+        for nome, q in (("E2 richiesta n. 2 di oggi", q_E2(y, False)), ("E2 con l'intervallo vero", q_E2(y, True)),
+                        ("E3 richiesta n. 3 di oggi", q_E3(y, False)), ("E3 con l'intervallo vero", q_E3(y, True))):
+            e, s, r = chiedi(q)
+            segna(y, nome, e, s, r)
+
+    os.makedirs(USCITA, exist_ok=True)
+    json.dump(risultati, open(os.path.join(USCITA, "1880.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    with open(os.path.join(USCITA, "1880.md"), "w", encoding="utf8") as f:
+        f.write(f"# Prova della richiesta per anno dello Storico ({time.strftime('%Y-%m-%d %H:%M')} UTC)\n\n")
+        f.write("Scritto da scripts/prova_periodo_1880.py. Non cambia il sito. Confronto: il 19/11 il 1879 aveva 1.300 opere.\n\n")
+        f.write("| Anno | Prova | Esito | Secondi | Righe | Opere | Nota |\n|---|---|---|---|---|---|---|\n")
+        for r in risultati:
+            f.write(f"| {r['anno']} | {r['prova']} | {r['esito']} | {r['secondi']} | {r['righe'] if r['righe'] is not None else '–'} "
+                    f"| {r['opere'] if r['opere'] is not None else '–'} | {r['nota']} |\n")
+    print("scritto docs/prova-storico/1880.md")
+
+
+if __name__ == "__main__":
+    main()

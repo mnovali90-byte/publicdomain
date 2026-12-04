@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/prova-storico-1880.yml"
       - "scripts/prova_periodo_1880.py"
+      - "scripts/prova_differenze_1879.py"
   workflow_dispatch:
 
 permissions:
@@ -25,10 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Prova delle richieste per il 1879 e il 1880
-        run: python scripts/prova_periodo_1880.py
+      - name: "Prova n. 2: opere del 1879 che la ricerca divisa non trova (la n. 1, 1880, è già nel rapporto)"
+        run: python scripts/prova_differenze_1879.py
       - name: Salva il rapporto (solo docs/prova-storico)
         if: ${{ !cancelled() }}
         run: |
           git add docs/prova-storico
-          bash scripts/salva.sh "Prova Storico 1880: rapporto delle richieste (non cambia il sito)"
+          bash scripts/salva.sh "Prova Storico: rapporto (non cambia il sito)"
