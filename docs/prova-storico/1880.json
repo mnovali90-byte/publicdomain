@@ -1,0 +1,164 @@
+[
+ {
+  "anno": 1879,
+  "prova": "A  richiesta n. 1 di oggi",
+  "esito": "tempo scaduto",
+  "secondi": 65.0,
+  "righe": null,
+  "opere": null,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "B  con l'intervallo di date vero",
+  "esito": "ok",
+  "secondi": 4.6,
+  "righe": 113,
+  "opere": 109,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "C1 solo le opere, tutti i tipi",
+  "esito": "ok",
+  "secondi": 2.9,
+  "righe": 109,
+  "opere": 109,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "C2 dettagli a gruppi di 200",
+  "esito": "ok",
+  "secondi": 18.5,
+  "righe": 113,
+  "opere": 109,
+  "nota": "1 gruppi, il più lento 18.5 s"
+ },
+ {
+  "anno": 1879,
+  "prova": "D  solo le opere, un tipo alla volta",
+  "esito": "ok",
+  "secondi": 32.5,
+  "righe": 109,
+  "opere": 109,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "E2 richiesta n. 2 di oggi",
+  "esito": "tempo scaduto",
+  "secondi": 0.0,
+  "righe": null,
+  "opere": null,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "E2 con l'intervallo vero",
+  "esito": "ok",
+  "secondi": 1.9,
+  "righe": 6,
+  "opere": 6,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "E3 richiesta n. 3 di oggi",
+  "esito": "ok",
+  "secondi": 40.6,
+  "righe": 100,
+  "opere": 26,
+  "nota": ""
+ },
+ {
+  "anno": 1879,
+  "prova": "E3 con l'intervallo vero",
+  "esito": "ok",
+  "secondi": 3.4,
+  "righe": 100,
+  "opere": 26,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "A  richiesta n. 1 di oggi",
+  "esito": "ok",
+  "secondi": 27.7,
+  "righe": 192,
+  "opere": 182,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "B  con l'intervallo di date vero",
+  "esito": "ok",
+  "secondi": 37.5,
+  "righe": 192,
+  "opere": 182,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "C1 solo le opere, tutti i tipi",
+  "esito": "ok",
+  "secondi": 3.4,
+  "righe": 182,
+  "opere": 182,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "C2 dettagli a gruppi di 200",
+  "esito": "ok",
+  "secondi": 0.5,
+  "righe": 192,
+  "opere": 182,
+  "nota": "1 gruppi, il più lento 0.5 s"
+ },
+ {
+  "anno": 1880,
+  "prova": "D  solo le opere, un tipo alla volta",
+  "esito": "ok",
+  "secondi": 17.1,
+  "righe": 182,
+  "opere": 182,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "E2 richiesta n. 2 di oggi",
+  "esito": "tempo scaduto",
+  "secondi": 65.0,
+  "righe": null,
+  "opere": null,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "E2 con l'intervallo vero",
+  "esito": "ok",
+  "secondi": 1.5,
+  "righe": 9,
+  "opere": 9,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "E3 richiesta n. 3 di oggi",
+  "esito": "ok",
+  "secondi": 40.9,
+  "righe": 112,
+  "opere": 20,
+  "nota": ""
+ },
+ {
+  "anno": 1880,
+  "prova": "E3 con l'intervallo vero",
+  "esito": "ok",
+  "secondi": 16.7,
+  "righe": 112,
+  "opere": 20,
+  "nota": ""
+ }
+]
