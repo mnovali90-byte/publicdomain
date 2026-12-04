@@ -1,5 +1,6 @@
 name: Pagina Già pubblici (ritratti e pagina)
 
+# 04/12/2026: rilanciato con questo salvataggio dopo l'approvazione di Marco dei 7 cambi (impronta 85cfee6bf44e).
 on:
   workflow_run:              # dopo ogni aggiornamento dello Storico
     workflows: ["Aggiorna lo Storico (opere già libere)"]
