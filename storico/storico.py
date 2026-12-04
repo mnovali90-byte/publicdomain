@@ -23,7 +23,7 @@ import json, os, re, sys, time, unicodedata, urllib.error, urllib.parse, urllib.
 from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
-from opere import CLASSI, GENERI, get, qid, sparql, val  # noqa: E402
+from opere import CLASSI, GENERI, RichiestaSbagliata, get, qid, sparql, val  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import applica_registro  # noqa: E402
 from per_autore import semi, opere_per_autore, opere_anonime, libera_ue, libera_usa, libera, info_autori, sparql_o_errore  # noqa: E402
@@ -59,7 +59,9 @@ def opere_periodo(da, a):
       OPTIONAL {{ ?en schema:about ?w; schema:isPartOf <https://en.wikipedia.org/> }}
       OPTIONAL {{ ?itw schema:about ?w; schema:isPartOf <https://it.wikipedia.org/> }}
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en,it,mul". }} }}"""
-    testa = "SELECT ?w ?wLabel ?wit ?a ?aLabel ?morte ?sl ?en ?itw (YEAR(?d) AS ?anno) WHERE {{"
+    # 04/12/2026: qui c'era «WHERE {{» in una stringa normale (non f-string né .format): le graffe restavano doppie e
+    # Wikidata rispondeva «Bad Request» a tutte le richieste per anno dal 19/11. Controllato da scripts/prova_query_storico.py.
+    testa = "SELECT ?w ?wLabel ?wit ?a ?aLabel ?morte ?sl ?en ?itw (YEAR(?d) AS ?anno) WHERE {"
     domande = [
         testa + f"""
       VALUES ?c {{ {classi} }}
@@ -292,7 +294,7 @@ def main():
     os.makedirs(cartella_p, exist_ok=True)
     oggi = date.today()
     periodi = [(da, a - 1) for da, a in FASCE_ANTICHE] + [(y, y) for y in range(ANNO_DA, ANNO_A + 1)]
-    tutte, mancanti, saltati = {}, [], []
+    tutte, mancanti, saltati, non_validi = {}, [], [], []
     inizio_wd = time.time()
     for da, a in periodi:
         nome = f"{da}-{a}"
@@ -316,9 +318,11 @@ def main():
             if lista:
                 json.dump({"v": 3, "scaricato": oggi.isoformat(), "opere": lista}, open(f, "w", encoding="utf8"),
                           ensure_ascii=False, separators=(",", ":"))
-                vecchio = {"opere": lista}
+                vecchio = {"v": 3, "opere": lista}
             else:
                 saltati.append(nome)
+        if not vecchio or vecchio.get("v") != 3:
+            non_validi.append(nome)   # 04/12/2026: periodo assente o scaricato con la ricerca vecchia (v2): non si pubblica
         if vecchio:
             for o in vecchio["opere"]:
                 tutte[o["qid"]] = o
@@ -331,6 +335,14 @@ def main():
     per_aut, cassetti_mancanti = opere_per_autore(semi_q, fine_budget)
     prima = len(tutte)
     for o in per_aut:
+        # 04/12/2026: prima la seconda strada SOSTITUIVA l'opera trovata per anno, e se per autore l'anno mancava lo si
+        # perdeva (30 fiabe dei Grimm il 3/12: 1815 per anno, nessun anno per autore). Ora resta tutto come prima, ma
+        # quello che la seconda strada non ha (anno, titolo italiano, pagine Wikipedia) si prende dalla prima.
+        d = tutte.get(o["qid"])
+        if d:
+            for k in ("anno", "titolo_it", "wiki_en", "wiki_it"):
+                if o.get(k) in (None, "", 0) and d.get(k) not in (None, "", 0):
+                    o[k] = d[k]
         tutte[o["qid"]] = o
     anonime = opere_anonime() if time.time() < fine_budget else None
     for o in anonime or []:
@@ -343,12 +355,22 @@ def main():
     if saltati:
         print("PERIODI SENZA RISPOSTA da Wikidata:", ", ".join(saltati))
     incompleto = bool(mancanti)
+    if non_validi:
+        # 04/12/2026: dal 19/11 gli anni 1880-1930 restavano con i dati della ricerca vecchia e il giro finiva VERDE.
+        # Ora: i periodi scaricati restano salvati (il giro dopo riparte da lì), ma la ricerca non si riscrive e il giro
+        # finisce ROSSO, così Già pubblici non riparte con dati a metà.
+        print(f"STORICO NON FINITO: {len(non_validi)} periodi senza dati validi ({', '.join(non_validi)}). "
+              "Salvati i periodi scaricati; ricerca NON aggiornata. Rilanciare il giro.", flush=True)
+        open(".storico_incompleto", "w").write(" ".join(non_validi + mancanti))
+        sys.exit(1)
     if mancanti:
         print(f"periodi ancora da scaricare ({len(mancanti)}): il prossimo giro riparte da qui")
         open(".storico_incompleto", "w").write(" ".join(mancanti))
     # 1b-bis) SECONDA FONTE PER GLI USA (19/11/2026): i libri delle pagine Public Domain Day della Duke (storico/duke.py)
     try:
         duke.integra(tutte, duke.carica(R.anno_libero_usa(ANNO_A)))
+    except RichiestaSbagliata:   # errore nel programma: il giro si ferma rosso (04/12/2026)
+        raise
     except Exception as e:      # se la Duke non risponde lo Storico si fa lo stesso
         print("Duke non letta:", e)
     # 1c) CONTROLLO SUGLI AUTORI (18/11/2026): tutti gli anni di morte e la cittadinanza, per gli autori morti dal 1900.
@@ -394,6 +416,8 @@ def main():
             for k, v in lingua_genere_qid(da_chiedere).items():
                 det[k] = v
             json.dump(det, open(f_det, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+        except RichiestaSbagliata:   # errore nel programma: il giro si ferma rosso (04/12/2026)
+            raise
         except Exception as e:
             print("lingua/genere non aggiornati:", e)
     for o in ops[:MAX_VISITE]:
@@ -405,6 +429,8 @@ def main():
     misurate, esaurito = ops[:MAX_VISITE], False
     try:
         wiki = pagine_wiki(o["qid"] for o in misurate)
+    except RichiestaSbagliata:   # errore nel programma: il giro si ferma rosso (04/12/2026)
+        raise
     except Exception as e:
         print("pagine Wikipedia non lette:", e); wiki = {}
     for o in misurate:

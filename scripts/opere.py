@@ -1,7 +1,7 @@
 """Opere che entrano in pubblico dominio negli USA (regola: 95 anni dalla pubblicazione).
 Fonti aperte: Wikidata (opere con anno di pubblicazione), Wikipedia (visite), Wikimedia Commons (immagini con licenza libera).
 Scrive data/us-<anno>.json. Per l'anno X contano le opere pubblicate nell'anno X-96 (95 anni compiuti, libere dal 1 gennaio X)."""
-import json, os, re, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,11 +14,23 @@ MIN_PAGINE = 2
 MAX_OPERE = 400
 LICENZE_OK = re.compile(r"^(cc0|cc[ -]by|pd|public domain|attribution)", re.I)
 
+class RichiestaSbagliata(RuntimeError):
+    """Wikidata ha risposto 400 «Bad Request»: la richiesta è scritta male, cioè è un errore NEL PROGRAMMA, non
+    «Wikidata non risponde». Riprovare non serve: il giro si deve fermare rosso (04/12/2026: dal 19/11 lo Storico
+    riprovava per 75 minuti, poi pubblicava lo stesso e finiva verde)."""
+
+
 def get(url, tentativi=3, timeout=120):
     for t in range(tentativi):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
                 return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 400 and url.startswith("https://query.wikidata.org/sparql"):
+                print("  RICHIESTA SBAGLIATA a Wikidata (errore nel programma):", url[:200], file=sys.stderr)
+                raise RichiestaSbagliata(f"Wikidata: 400 Bad Request su {url[:200]}") from e
+            print("  errore", url[:90], e, file=sys.stderr)
+            time.sleep(5 * (t + 1))
         except Exception as e:
             print("  errore", url[:90], e, file=sys.stderr)
             time.sleep(5 * (t + 1))

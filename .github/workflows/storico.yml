@@ -25,7 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Prova delle richieste a Wikidata (scripts/prova_query_storico.py, 04/12/2026)
+        run: python scripts/prova_query_storico.py
       - name: Opere libere negli USA, con le visite della settimana
+        id: storico
         env:
           BUDGET_MINUTI_WIKIDATA: "75"
           BUDGET_MINUTI_VISITE: "35"
@@ -37,4 +40,10 @@ jobs:
         if: ${{ !cancelled() }}   # salva quello che è stato prodotto, ma non se il giro viene annullato
         run: |
           git add data/storico
-          bash scripts/salva.sh "Storico: dati del $(date -u +%Y-%m-%d)"
+          # 04/12/2026: se lo Storico non ha finito si salvano solo i pezzi scaricati (il giro dopo riparte da lì),
+          # con un titolo che lo dice; il giro resta ROSSO e Già pubblici non riparte.
+          if [ "${{ steps.storico.outcome }}" = "success" ]; then
+            bash scripts/salva.sh "Storico: dati del $(date -u +%Y-%m-%d)"
+          else
+            bash scripts/salva.sh "Storico NON finito $(date -u +%Y-%m-%d): salvati solo i pezzi scaricati, ricerca non aggiornata"
+          fi
