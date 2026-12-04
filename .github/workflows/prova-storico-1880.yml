@@ -1,0 +1,34 @@
+name: Prova Storico 1880 – quale richiesta risponde in tempo (non cambia il sito)
+
+# 04/12/2026, ok di Marco. Parte quando cambia questo file o scripts/prova_periodo_1880.py.
+# Scrive solo docs/prova-storico/1880.md e 1880.json, che non entrano nel sito.
+on:
+  push:
+    paths:
+      - ".github/workflows/prova-storico-1880.yml"
+      - "scripts/prova_periodo_1880.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prova-storico-1880
+  cancel-in-progress: false
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prova delle richieste per il 1879 e il 1880
+        run: python scripts/prova_periodo_1880.py
+      - name: Salva il rapporto (solo docs/prova-storico)
+        if: ${{ !cancelled() }}
+        run: |
+          git add docs/prova-storico
+          bash scripts/salva.sh "Prova Storico 1880: rapporto delle richieste (non cambia il sito)"
