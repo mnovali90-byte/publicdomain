@@ -1883,3 +1883,9 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Prova nel browser (computer, 1300 px): Già pubblici, Italia e Francia (EN): 0 → 1224 → 2448 px, «avanti» spenta in fondo, «indietro» torna di una pagina, «indietro» spenta all'inizio. Telefono: le frecce restano nascoste come prima (si scorre col dito); menu aperto controllato.
 - Controlli: prova_regole tutto a 0; controllo_pagine 84 valori, 0 errori; fotografia 0 cambi; controllo_spazi solo gli avvisi di sempre. Cambiano anche i conti dei giorni nelle schede (ultima costruzione: 4/12).
 
+## 10/12/2026 — Diagnosi Duke 2027: perché 8 libri non sono stati trovati (ok di Marco, solo misura)
+- Come: scripts/diagnosi_duke_2027.py su GitHub, stesso metodo del 19/11 (titolo esatto, anche alias e francese, più la ricerca libera di Wikidata). Risultato in docs/stima-sito/diagnosi-duke-2027.json.
+- In Wikidata ci sono, li perdiamo noi (3): Histoire de Babar (in Wikidata come «The Story of Babar», Q21743249, 1931; il titolo francese è solo un'edizione); Mourning Becomes Electra (Q2520460, autore O'Neill; perso per l'apostrofo curvo nel nome; in Wikidata non ha la data di pubblicazione); The Secret of Red Gate Farm (Q2836721, 1931; perso perché il programma legge un solo titolo per riga).
+- In Wikidata non ci sono (5): Boners, More Boners, Death and Taxes di Dorothy Parker, Oh Yeah? di Edward Angly, Post-Mortem di Noël Coward. Con lo stesso titolo ci sono solo episodi, dischi, giochi.
+- Da decidere con Marco: correggere storico/duke.py per i 3 persi da noi.
+
