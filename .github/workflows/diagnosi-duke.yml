@@ -1,0 +1,23 @@
+name: Diagnosi Duke 2027 (solo misura)
+# Perché alcuni libri della Duke 2027 non si trovano in Wikidata (10/12/2026, ok di Marco). Non cambia il sito.
+on:
+  push:
+    paths:
+      - "docs/registro/diagnosi-duke.txt"
+permissions:
+  contents: write
+jobs:
+  diagnosi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wikidata sui libri non trovati
+        run: python scripts/diagnosi_duke_2027.py
+      - name: Salva solo il file della diagnosi
+        run: |
+          git add docs/stima-sito/diagnosi-duke-2027.json
+          bash scripts/salva.sh "Diagnosi Duke 2027: cosa dice Wikidata sui libri non trovati (non cambia il sito)"
