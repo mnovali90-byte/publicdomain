@@ -1909,3 +1909,10 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Prova su file finti (es-2027 col 1946, es-2029 col 1948): vale es-2027. Pagine rifatte: nessuna differenza. Controlli: prova_regole tutti a 0, controllo_frasi 0, controllo_pagine 0 errori, fotografia 0 cambi.
 - Rilanciata la prova a vuoto al 1/1/2027 per confermare che il giro arriva in fondo.
 
+## 10/12/2026 — Seconda prova a vuoto di «Aggiorna autori» al 1/1/2027 (dopo «un autore, una scheda»)
+- Esito: **tutti i passi verdi**, in 4 ore e 38 minuti (tempo massimo del giro vero ora 360).
+- Liste: 2028 (1.445 autori), 2029 (1.451), es-2028 (1.324), es-2029 (1.275); indice con 2027, 2028, 2029. Pagine 2029 create nelle lingue (es. /es/dominio-publico-2029/), nei menu no: come deciso.
+- Controlli: prova_regole tutti a 0 (8.293 autori, 56.585 opere); frasi imprecise 0 (prima 10, per Henham).
+- Fotografia dello stato: ha segnalato cambi (uscita 1): con i dati nuovi è atteso, e nel giro vero vuol dire cambi da approvare da Marco prima di pubblicare. Il dettaglio non è leggibile da qui (il pacchetto dei risultati non si scarica dallo spazio di lavoro; nel log c'è solo l'esito).
+- Il seconda fonte sugli anni di morte ha tolto o spostato autori con anni in disaccordo (es. Hanns Gobsch da 2028 a 2029; Gaetano Salvemini e Tokutomi Sohō aggiunti a 2028 dalle verifiche a mano).
+
