@@ -1872,3 +1872,14 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - **Effetto in più:** Jekyll scartava i file che iniziano con «_»: `data/storico/ricerca/_.json` (ricerca di Già pubblici per i titoli che iniziano con un numero o un segno) non era online. Ora lo è.
 - **Cosa sparisce:** le copie HTML dei file di documentazione (docs/*.md) che Jekyll creava; il sito non le collega (i link vanno a GitHub).
 
+## 10/12/2026 — Lista della Duke 2027 caricata (ok di Marco)
+- Nuovo passo a mano `.github/workflows/duke.yml` (si lancia cambiando l'anno in `storico/duke_avvia.txt`): `storico/duke.py` legge la pagina e aggiorna SOLO `data/storico/duke.json`. Le pagine non cambiano.
+- Esito: 16 libri letti su 19 della pagina, 11 trovati in Wikidata. Da verificare: (1) il programma legge un solo titolo quando una voce ne ha due (mancano More Boners, The Secret of Red Gate Farm, Post-Mortem); (2) 5 non trovati in Wikidata: Histoire de Babar, Boners, Death and Taxes, Mourning Becomes Electra, Oh Yeah?.
+- Due lanci falliti prima di quello buono, per errori del passo nuovo (percorso degli script, cartella di lavoro); nessun dato toccato.
+
+## 10/12/2026 — Frecce degli scaffali rifatte e pubblicate (ok di Marco)
+- La correzione messa da parte il 30/11 era nello spazio di lavoro sostituito: rifatta da capo. Causa: con lo scorrimento a scatti (scroll-snap) lo spostamento «dell'84%» poteva tornare allo scatto di partenza.
+- Correzione (radar/index.html, storico/pagina.html, storico/stile_gia.css): scorriFila va alla copertina esatta della pagina dopo o prima; statoFrecce spegne «indietro» all'inizio e «avanti» alla fine.
+- Prova nel browser (computer, 1300 px): Già pubblici, Italia e Francia (EN): 0 → 1224 → 2448 px, «avanti» spenta in fondo, «indietro» torna di una pagina, «indietro» spenta all'inizio. Telefono: le frecce restano nascoste come prima (si scorre col dito); menu aperto controllato.
+- Controlli: prova_regole tutto a 0; controllo_pagine 84 valori, 0 errori; fotografia 0 cambi; controllo_spazi solo gli avvisi di sempre. Cambiano anche i conti dei giorni nelle schede (ultima costruzione: 4/12).
+

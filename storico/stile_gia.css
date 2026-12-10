@@ -88,6 +88,7 @@ h1.h1 .w>span{display:inline-block;transform:translateY(102%);animation:rise 900
 .arr{display:flex;gap:8px}
 .arr button{width:44px;height:44px;border:1px solid var(--ink);display:grid;place-items:center}
 .arr button:hover{background:var(--ink);color:var(--paper)}
+.arr button:disabled{opacity:.25;cursor:default;background:none;color:inherit}
 .arr svg{width:16px;height:16px}
 
 /* autori: classifica con ritratto quadrato */
