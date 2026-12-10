@@ -1903,3 +1903,9 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - **Lista 2029:** resta come la 2028 di oggi (pagina e sitemap sì, menu no). Aggiornato docs/giri-automatici.md dove diceva «diventa pubblica».
 - **Henham, correzione di quanto scritto sopra:** NON è un errore del sito di oggi. La scheda pubblicata dice già «Da verificare: le fonti non concordano sull'anno di morte», come vuole la regola per i casi discordi (scripts/pagine.py), e la data usa l'anno della lista. Il controllo della prova è fallito per un altro motivo: con i dati nuovi Henham compare in due liste spagnole (es-2027 col 1946, non riscaricata nella prova, ed es-2029 col 1948, appena creata). La scheda prende la prima, il controllo delle frasi (scripts/controllo_frasi.py) l'ultima. Il 1° gennaio questo fermerebbe il giro vero. Da proporre a Marco.
 
+## 10/12/2026 — Un autore, una scheda: stessa lista per pagina e controllo (ok di Marco, caso Henham)
+- Regola unica in scripts/regole.py: file_autori e autori_delle_schede (se un autore è in più liste vale la prima, nell'ordine dei file). La usano scripts/pagine.py e scripts/controllo_frasi.py (prima il controllo prendeva l'ultima lista).
+- Oggi 7 autori sono già in due liste (es. 2027 e 2028): le pagine restano identiche, perché usavano già la prima.
+- Prova su file finti (es-2027 col 1946, es-2029 col 1948): vale es-2027. Pagine rifatte: nessuna differenza. Controlli: prova_regole tutti a 0, controllo_frasi 0, controllo_pagine 0 errori, fotografia 0 cambi.
+- Rilanciata la prova a vuoto al 1/1/2027 per confermare che il giro arriva in fondo.
+

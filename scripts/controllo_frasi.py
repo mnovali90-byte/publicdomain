@@ -29,12 +29,13 @@ except Exception:
     MPF = set()
 NOMI = {"Italia": "it", "Francia": "fr", "Germania": "de", "Regno Unito": "uk", "Spagna": "es",
         "Italy": "it", "France": "fr", "Germany": "de", "United Kingdom": "uk", "Spain": "es"}
+# un autore, una scheda: la stessa lista che usa la pagina (regole.autori_delle_schede; 10/12/2026, caso Henham:
+# prima il controllo prendeva l'ULTIMA lista e la pagina la PRIMA, e il giro di Capodanno si sarebbe fermato)
 schede = {}
-for f in glob.glob(str(RADICE / "data" / "[0-9]*.json")) + glob.glob(str(RADICE / "data" / "es-[0-9]*.json")):
-    for a in json.load(open(f, encoding="utf-8")).get("autori", []):
-        for k, d in (("pagina", "autore"), ("pagina_en", "en/author")):
-            if a.get(k):
-                schede[f"{d}/{a[k]}"] = a
+for a in R.autori_delle_schede(RADICE, lambda f: json.load(open(f, encoding="utf-8"))).values():
+    for k, d in (("pagina", "autore"), ("pagina_en", "en/author")):
+        if a.get(k):
+            schede[f"{d}/{a[k]}"] = a
 n_schede = n_righe = 0
 for chiave, a in schede.items():
     f = RADICE / chiave / "index.html"

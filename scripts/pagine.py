@@ -1767,9 +1767,8 @@ def leggi_lista(f):
 
 
 def file_autori():
-    """Solo i file degli autori (2027.json, es-2027.json); us-*.json sono le opere."""
-    return [f for f in sorted(glob.glob(str(RADICE / "data" / "*.json")))
-            if re.fullmatch(r"(es-)?\d{4}\.json", Path(f).name)]
+    """Solo i file degli autori (2027.json, es-2027.json); us-*.json sono le opere. Regola unica in scripts/regole.py."""
+    return R.file_autori(RADICE)
 
 
 CSS_LANDING = """
@@ -2508,11 +2507,8 @@ def main():
     oggi = datetime.date.today()
     R.esporta_js(RADICE / "assets" / "regole.js")   # le regole per paese per il browser, scritte da scripts/regole.py
     (RADICE / "data" / "vincoli-opere.json").write_text(json.dumps(vincoli_radar(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    autori = {}
-    for f in file_autori():
-        for a in leggi_lista(f)["autori"]:
-            if abbastanza_contenuto(a):
-                autori.setdefault(a["wikidata"], a)
+    # un autore, una scheda: se è in più liste vale la prima (regole.autori_delle_schede, 10/12/2026)
+    autori = {q: a for q, a in R.autori_delle_schede(RADICE, lambda f: {"autori": [x for x in leggi_lista(f)["autori"] if abbastanza_contenuto(x)]}).items()}
     # anno di morte deciso nel registro unico (data/registro/autori.json, regole.morte_dal_registro), come Già pubblici
     # e lo Storico (22/11/2026: le schede usavano l'anno della lista, cioè di Wikidata)
     reg_aut = (_leggi(RADICE / "data" / "registro" / "autori.json", {}) or {}).get("autori", {})

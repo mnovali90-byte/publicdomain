@@ -648,6 +648,26 @@ def lista_pubblica(pacchetto):
     return d
 
 
+def file_autori(radice):
+    """I file delle liste degli autori (data/2027.json, data/es-2027.json), nell'ordine in cui le pagine li leggono."""
+    import glob
+    from pathlib import Path
+    return [f for f in sorted(glob.glob(str(Path(radice) / "data" / "*.json")))
+            if re.fullmatch(r"(es-)?\d{4}\.json", Path(f).name)]
+
+
+def autori_delle_schede(radice, leggi):
+    """Un autore, una scheda (10/12/2026, ok di Marco, caso Henham): se un autore compare in più liste (es. con l'anno di
+    morte discorde finisce in es-2027 col 1946 e in es-2029 col 1948), vale la PRIMA lista nell'ordine di file_autori.
+    La usano le pagine (scripts/pagine.py) e i controlli (scripts/controllo_frasi.py), così scheda e controllo vedono
+    lo stesso autore. `leggi(f)` restituisce il contenuto del file (con o senza il filtro di lista_pubblica)."""
+    autori = {}
+    for f in file_autori(radice):
+        for a in leggi(f).get("autori", []):
+            autori.setdefault(a["wikidata"], a)
+    return autori
+
+
 # ---------------------------------------------------------------- INCROCIO DELLE FONTI SULLE OPERE (passo 2 di docs/verifica-opere.md)
 # Regole decise da Marco il 23/11/2026 sulle opere USA 2027. Esiti: conferma, nota, esce, sposta, da decidere.
 INCROCIO_DOCUMENTATE = {"duke": "duke", "wikipedia": "wiki", "wikidata": "wiki", "isfdb": "isfdb"}   # dicono la prima uscita
