@@ -28,7 +28,7 @@ jobs:
       - name: Pagina della Duke e ricerca dei libri in Wikidata (storico/duke.py)
         run: |
           ANNO=$(grep -o '20[0-9][0-9]' storico/duke_avvia.txt | head -1)
-          cd storico && python -c "import duke, json; duke.carica($ANNO); d=json.load(open('../data/storico/duke.json')); v=d.get('$ANNO'); print('ANNO $ANNO:', 'NON LETTO' if not v else f\"{len(v['libri'])} libri\"); [print(' -', x['autore'], '|', x['titolo'], '|', x['pub'], '|', (x['wd'] or {}).get('qid') if isinstance(x['wd'], dict) else x['wd']) for x in (v or {}).get('libri', [])]"
+          cd storico && PYTHONPATH=../scripts:. python -c "import duke, json; duke.carica($ANNO); d=json.load(open('../data/storico/duke.json')); v=d.get('$ANNO'); print('ANNO $ANNO:', 'NON LETTO' if not v else f\"{len(v['libri'])} libri\"); [print(' -', x['autore'], '|', x['titolo'], '|', x['pub'], '|', (x['wd'] or {}).get('qid') if isinstance(x['wd'], dict) else x['wd']) for x in (v or {}).get('libri', [])]"
       - name: Salva solo i dati della Duke
         run: |
           git add data/storico/duke.json
