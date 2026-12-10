@@ -1,0 +1,156 @@
+name: Prova a vuoto di «Aggiorna autori» al 1° gennaio 2027 (niente salvato)
+
+# Promemoria del 23/11/2026, ok di Marco del 10/12/2026. Stessi passi di aggiorna.yml, con l'orologio finto al
+# 1/1/2027 06:17 ora italiana (05:17 UTC, l'ora del cron) per Python (scripts/prova_orologio/sitecustomize.py) e per
+# node (data-finta.js). NON salva niente nel repository: i risultati si scaricano dal pacchetto «prova-aggiorna».
+on:
+  push:
+    paths:
+      - "docs/registro/prova-aggiorna.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prova-aggiorna
+  cancel-in-progress: false
+
+env:
+  DATA_FINTA: "2027-01-01T05:17:00"
+  PYTHONPATH: ${{ github.workspace }}/scripts/prova_orologio
+  NODE_OPTIONS: --require ${{ github.workspace }}/scripts/prova_orologio/data-finta.js
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Orologio finto attivo?
+        run: |
+          python -c "from datetime import date, datetime; print('Python:', date.today(), datetime.now()); assert date.today().isoformat()=='2027-01-01'"
+          node -e "console.log('node:', new Date().toISOString())"
+      - name: Scarica gli autori da Wikidata
+        run: python scripts/aggiorna.py
+      - name: Aggiungi biografie, opere e popolarità
+        # se questo passo fallisce, l'elenco degli autori viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI: "90"
+        run: python scripts/arricchisci.py
+      - name: Cittadinanza di tutti gli autori (Wikidata P27), per la nota sui paesi alleati
+        # se Wikidata non risponde resta «non nota»: niente nota (scripts/regole.py)
+        continue-on-error: true
+        run: python scripts/cittadinanza.py
+      - name: Controlla in quali lingue esistono le opere
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_TRAD: "25"
+        run: python scripts/traduzioni.py
+      - name: Conta le edizioni italiane nel catalogo SBN
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_SBN: "25"
+        run: python scripts/sbn.py
+      - name: Conta le edizioni francesi nel catalogo della BnF
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_BNF: "25"
+        run: python scripts/bnf.py
+      - name: Conta le edizioni in spagnolo (BNE) e in inglese (British Library)
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_ALMA: "30"
+        run: python scripts/alma.py
+      - name: Conta le edizioni in inglese negli USA (Library of Congress)
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_LOC: "30"
+        run: python scripts/loc.py
+      - name: Opere in pubblico dominio negli USA (Wikidata, Wikipedia, Commons)
+        # dato accessorio: se fallisce, il resto viene salvato comunque
+        continue-on-error: true
+        run: python scripts/opere.py
+      - name: Verifica l'anno di uscita dei libri USA (registro del copyright, biblioteche, Open Library, Library of Congress)
+        # metodo in docs/metodo-anni-opere.md; se una fonte non risponde lo scrive in docs/da-decidere.md
+        continue-on-error: true
+        env:
+          BUDGET_MINUTI_USA: "30"
+        run: python scripts/verifica_anni_usa.py
+      - name: Nomi inglesi di paesi e lingue (Wikidata)
+        continue-on-error: true
+        run: python scripts/etichette.py
+      - name: Seconda fonte per gli anni di morte (GND, Library of Congress) e illustratori
+        # controllo in più: se le biblioteche non rispondono, le pagine escono comunque
+        continue-on-error: true
+        run: python scripts/verifica.py
+      - name: Controlli sui conteggi dei cataloghi (i dati che si contraddicono restano sospesi)
+        # anche se un passo prima è fallito: i dati vecchi nei file vanno ricontrollati comunque
+        if: ${{ !cancelled() }}   # se il giro viene annullato non si salva niente (19/11/2026: un giro annullato aveva salvato dati a metà)
+        run: python scripts/controlli.py
+      - name: Nomi in qualsiasi lingua per gli autori che hanno solo il codice Wikidata (scripts/nomi_originali.py)
+        continue-on-error: true
+        run: python scripts/nomi_originali.py
+      - name: Liste con l'anno di morte del registro unico (scripts/applica_registro_liste.py)
+        # 22/11/2026: le liste nascono da Wikidata; l'anno di morte che vale è quello deciso nel registro
+        if: ${{ !cancelled() }}
+        run: python scripts/applica_registro_liste.py
+      - name: Registro delle opere (anni USA e coautori decisi con la regola unica)
+        if: ${{ !cancelled() }}
+        run: python storico/registro_opere.py
+      - name: "Già pubblici congelato: le opere già dentro restano com'erano (storico/congela.py, Marco 3/12/2026)"
+        if: ${{ !cancelled() }}
+        run: python storico/congela.py
+      - name: Crea le pagine degli autori e la sitemap
+        if: ${{ !cancelled() }}   # se il giro viene annullato non si salva niente (19/11/2026: un giro annullato aveva salvato dati a metà)
+        run: python scripts/pagine.py
+      - name: Controllo delle regole per paese (Python e browser uguali) e delle frasi sui paesi
+        # bloccante: se le regole non coincidono o una pagina dice una cosa imprecisa, non si salva niente.
+        # Gira sempre (anche se un passo prima si è rotto), e «Salva» parte solo se questo controllo è riuscito
+        # (22/11/2026: prima «Salva» partiva anche con il controllo fallito)
+        id: controlli
+        if: ${{ !cancelled() }}
+        run: |
+          python scripts/prova_regole.py
+          python scripts/controllo_frasi.py
+      - name: Elenco delle cose da decidere con Marco (docs/da-decidere.md)
+        if: ${{ !cancelled() }}   # se il giro viene annullato non si salva niente (19/11/2026: un giro annullato aveva salvato dati a metà)
+        continue-on-error: true
+        run: python scripts/da_decidere.py
+      - name: Fotografia dello stato (solo rapporto, non blocca la prova)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/confronta_fotografia.py --giro > rapporto-fotografia.txt 2>&1; echo "esito $?" >> rapporto-fotografia.txt; tail -40 rapporto-fotografia.txt
+      - name: Rapporto della prova (lista 2029, pagine pubbliche)
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "== liste in data/ dopo la prova"; ls -la data/*20[0-9][0-9].json
+            echo "== indice"; cat data/indice.json; echo
+            echo "== pagine o sitemap che nominano il 2029 (dovrebbe essere vuoto)"
+            grep -rl --include=*.html --include=*.xml "2029" . | grep -v "^./data/" | head -50 || true
+            echo "== file cambiati"; git status --short | awk '{print $2}' | cut -d/ -f1-2 | sort | uniq -c | sort -rn | head -40
+            echo "== cambi per file di dati"; git diff --stat -- data | tail -40
+          } > rapporto-prova.txt 2>&1
+          cat rapporto-prova.txt
+      - name: Pacchetto dei risultati (niente nel repository)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prova-aggiorna
+          retention-days: 14
+          path: |
+            rapporto-prova.txt
+            rapporto-fotografia.txt
+            data/*.json
+            docs/da-decidere.md
+            docs/cambi-da-approvare.md
+            sitemap.xml
