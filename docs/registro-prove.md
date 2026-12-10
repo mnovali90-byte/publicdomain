@@ -1889,3 +1889,12 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - In Wikidata non ci sono (5): Boners, More Boners, Death and Taxes di Dorothy Parker, Oh Yeah? di Edward Angly, Post-Mortem di Noël Coward. Con lo stesso titolo ci sono solo episodi, dischi, giochi.
 - Da decidere con Marco: correggere storico/duke.py per i 3 persi da noi.
 
+## 10/12/2026 — Prova a vuoto di «Aggiorna autori» al 1/1/2027 06:17 (promemoria del 23/11, ok di Marco)
+- Come: .github/workflows/prova-aggiorna.yml, stessi passi di aggiorna.yml con orologio finto (scripts/prova_orologio/) e senza il passo che salva. Orologio controllato: Python e node vedevano il 1/1/2027. Due lanci falliti prima per errori miei del giro di prova (orologio finto visto anche dalle azioni di GitHub), corretti.
+- Durata: 4 ore e 48 minuti. **Il giro vero ha un tempo massimo di 200 minuti** (aggiorna.yml): con tre liste da aggiornare (2027, 2028, 2029) il 1° gennaio verrebbe fermato a metà. Da decidere con Marco.
+- Lista 2029: creata (data/2029.json, es-2029.json, us-2029.json; indice con 2027, 2028, 2029).
+- **Lista 2029 non nascosta:** il codice (scripts/pagine.py, crea_landing) fa una pagina pubblica per ogni lista che trova in data/, e la mette nella sitemap. Nella prova sono nate /pubblico-dominio-2029/ e le sue versioni nelle altre lingue, nella sitemap. Il documento dei giri (docs/giri-automatici.md) dice invece «nasce la lista di due anni dopo (nascosta)» e «7 gennaio 2028: la pagina 2029 diventa pubblica». Oggi la 2028 è nella stessa situazione (pagina e sitemap sì, menu no, decisione del 21/11). Da decidere con Marco.
+- Controllo delle regole: fallito su 1 autore, Ernest George Henham (Q5393117). Nel registro unico la morte è «discorde» (Wikidata e Library of Congress 1948, GND e un'altra voce di Wikidata 1946); la pagina usa il 1946 («libero dal 2017», Spagna «1° gen 2027»), le regole il 1948 (2019 e 1° gen 2029). La pagina pubblicata oggi ha lo stesso problema (e la biografia dice 1870–1948). Errore grave possibile: in Spagna lo diamo libero due anni prima, se è morto nel 1948.
+- Altri controlli: prova_regole tutti a 0 (8.293 autori nel registro, 0 diversi; 56.585 opere, 0 differenze Python/browser).
+- Non letto: il pacchetto dei risultati non si scarica da questo spazio di lavoro (rete non permessa); letti i rapporti dal log del giro.
+
