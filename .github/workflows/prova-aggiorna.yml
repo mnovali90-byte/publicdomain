@@ -15,11 +15,6 @@ concurrency:
   group: prova-aggiorna
   cancel-in-progress: false
 
-env:
-  DATA_FINTA: "2027-01-01T05:17:00"
-  PYTHONPATH: ${{ github.workspace }}/scripts/prova_orologio
-  NODE_OPTIONS: --require ${{ github.workspace }}/scripts/prova_orologio/data-finta.js
-
 jobs:
   prova:
     runs-on: ubuntu-latest
@@ -29,7 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Orologio finto attivo?
+      - name: "Orologio finto attivo (dopo il checkout, le azioni di GitHub non devono vederlo)"
+        run: |
+          echo "DATA_FINTA=2027-01-01T05:17:00" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/scripts/prova_orologio" >> "$GITHUB_ENV"
+          echo "NODE_OPTIONS=--require $GITHUB_WORKSPACE/scripts/prova_orologio/data-finta.js" >> "$GITHUB_ENV"
+      - name: Controllo dell'orologio finto
         run: |
           python -c "from datetime import date, datetime; print('Python:', date.today(), datetime.now()); assert date.today().isoformat()=='2027-01-01'"
           node -e "console.log('node:', new Date().toISOString())"
