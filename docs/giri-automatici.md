@@ -15,10 +15,10 @@ I dati del sito cambiano in tre modi diversi, e ogni giro esiste per uno solo di
 
 | Quando | Cosa succede |
 |---|---|
-| 1° gennaio 2026 | nasce la lista 2028 (nascosta) |
+| 1° gennaio 2026 | nasce la lista 2028 (nascosta: la pagina esiste ed è nella sitemap, ma non è nei menu; decisione di Marco del 21/11/2026, confermata il 10/12/2026) |
 | aprile, luglio, ottobre 2026 | la lista si aggiorna con i rinfreschi |
 | 1° novembre 2026 | primo controllo serio delle date di morte; i dubbi vanno decisi entro dicembre |
-| **7 gennaio 2027** | **la pagina 2028 diventa pubblica: parte il conto alla rovescia** |
+| **7 gennaio 2027** | **la pagina 2028 entra nei menu: parte il conto alla rovescia** |
 | aprile, luglio, ottobre 2027 | rinfreschi |
 | 1° novembre 2027 | ultimo controllo prima della liberazione |
 | **1° gennaio 2028** | **Public Domain Day**: i dati cambiano (Già pubblici li conta da subito); per una settimana home e radar fanno festa: «Da oggi sono liberi» |
@@ -64,7 +64,7 @@ Nel programma lo dice una funzione sola (in `scripts/regole.py`): dalla data di 
 1. Già pubblici aggiunge gli autori e le opere appena liberati, presi dalla lista che c'è già (non riscarica tutto). **Solo quelli con lo stato verificato:** se un autore ha ancora una data dubbia non decisa, non viene dato per libero (resta «da verificare», con il motivo) e va nelle cose da decidere; il resto del Public Domain Day va avanti normalmente. Tre autori dubbi non fermano la festa: fermano solo sé stessi;
 2. USA: la lista dei libri appena liberati, più la lista della Duke University appena esce;
 3. home e radar passano alla festa;
-4. nasce la lista di due anni dopo (nascosta);
+4. nasce la lista di due anni dopo (nascosta: pagina e sitemap sì, menu no, come la 2028 nel 2026; confermato da Marco il 10/12/2026);
 5. controlli.
 
 ### 5. Fine festa: 7 gennaio
@@ -117,7 +117,7 @@ La prova «Python e browser uguali» dice che i due programmi danno lo stesso ri
 ## Per quest'anno (primo Public Domain Day: 1° gennaio 2027)
 
 - Il controllo del 1° novembre 2026 non c'è stato: lo facciamo appena approvato questo schema, sulle liste 2027 e 2028.
-- La pagina 2028 diventa pubblica il 7 gennaio 2027 (prima avevamo detto il 1° gennaio: con la festa slitta al 7).
+- La pagina 2028 entra nei menu il 7 gennaio 2027 (prima avevamo detto il 1° gennaio: con la festa slitta al 7).
 - Prima di Natale servono, in quest'ordine:
   - l'audit delle regole per opera (sotto);
   - la fotografia dello stato e il suo confronto;
@@ -190,7 +190,7 @@ Il campione del 2028 ha mostrato che l'anno del libro non basta: serve la prima 
 | entro il 30 settembre 2027 | tutte le altre | |
 | 1° novembre 2027 | controllo date: incrocio rifatto su tutta la lista; quelle ancora «da decidere» restano sul sito con la nota «anno da verificare» | GitHub, da solo |
 | entro dicembre 2027 | Marco vede solo i casi con fonti in disaccordo | Marco |
-| 7 gennaio 2028 | la pagina 2029 diventa pubblica con gli esiti decisi | GitHub, da solo |
+| 7 gennaio 2028 | la pagina 2029 entra nei menu, con gli esiti decisi | GitHub, da solo |
 
 Regole:
 - le decisioni le prende `regole.incrocio_opera`; chi cerca scrive solo cosa dice ogni fonte;

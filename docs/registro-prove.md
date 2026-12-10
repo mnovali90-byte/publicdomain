@@ -1898,3 +1898,8 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Altri controlli: prova_regole tutti a 0 (8.293 autori nel registro, 0 diversi; 56.585 opere, 0 differenze Python/browser).
 - Non letto: il pacchetto dei risultati non si scarica da questo spazio di lavoro (rete non permessa); letti i rapporti dal log del giro.
 
+## 10/12/2026 — Decisioni di Marco sulla prova a vuoto, e correzione del punto Henham
+- **Tempo massimo** di aggiorna.yml portato da 200 a 360 minuti (il massimo di GitHub per un lavoro). La prova ne ha usati 288.
+- **Lista 2029:** resta come la 2028 di oggi (pagina e sitemap sì, menu no). Aggiornato docs/giri-automatici.md dove diceva «diventa pubblica».
+- **Henham, correzione di quanto scritto sopra:** NON è un errore del sito di oggi. La scheda pubblicata dice già «Da verificare: le fonti non concordano sull'anno di morte», come vuole la regola per i casi discordi (scripts/pagine.py), e la data usa l'anno della lista. Il controllo della prova è fallito per un altro motivo: con i dati nuovi Henham compare in due liste spagnole (es-2027 col 1946, non riscaricata nella prova, ed es-2029 col 1948, appena creata). La scheda prende la prima, il controllo delle frasi (scripts/controllo_frasi.py) l'ultima. Il 1° gennaio questo fermerebbe il giro vero. Da proporre a Marco.
+

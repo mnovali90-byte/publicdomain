@@ -20,7 +20,9 @@ concurrency:
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    # 10/12/2026 (ok di Marco): la prova a vuoto al 1/1/2027 (tre liste: 2027, 2028, 2029) ha impiegato 288 minuti.
+    # 360 è il massimo di GitHub per un lavoro; se un giorno non bastasse, il giro va diviso in due.
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
