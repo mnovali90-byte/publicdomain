@@ -140,6 +140,26 @@ Oggi `scripts/regole.py` ha le regole per autore (durate per paese, Spagna, Fran
 - **Non fatti da capodanno.yml, quindi non provati:** giro 4, punto 2 (lista della Duke University: non c'è un giro, va lanciata a mano quando esce) e punto 4 (lista di due anni dopo: la fa il giro «Aggiorna autori» del 1° gennaio alle 6:17 ora italiana, `aggiorna.yml`).
 - **Se il giro fallisce:** non riparte; il sito resta com'era, mentre home e radar cambiano fase da soli nel browser. Avviso solo con l'email di GitHub, se le notifiche sono accese; se GitHub salta il giro non arriva niente. Rimedio: pulsante «Run workflow».
 
+## Lista della Duke University: come si carica a mano (scritto il 10/12/2026, leggendo il codice)
+
+**Cos'è.** Ogni anno il Center for the Study of the Public Domain della Duke Law School pubblica la pagina «Public Domain Day» con i libri, i film e le canzoni che diventano liberi negli USA il 1° gennaio (https://cspd.law.duke.edu/publicdomainday/<anno>/, CC BY 4.0). Per noi è la seconda fonte per gli USA, accanto a Wikidata.
+
+**Quando esce.** Negli ultimi anni a dicembre: la pagina 2027 (opere del 1931) è uscita intorno al 9/12/2026, con 19 libri nella sezione «Books».
+
+**Come la usa il codice oggi.**
+- `storico/duke.py` legge le pagine dal 2019 all'anno in corso, cerca ogni libro in Wikidata e salva tutto in `data/storico/duke.json` (le pagine degli anni passati non si rileggono; quella dell'anno in corso una volta al mese).
+- La chiama solo lo Storico **completo** (`storico/storico.py` con `STORICO_COMPLETO=1`). Dal 4/12/2026 il giro mensile dello Storico fa **solo le visite** (decisione di Marco), quindi **la Duke non viene più letta da sola**.
+- Legge fino all'anno `anno_libero_usa(ANNO_A)`: a dicembre 2026 vuol dire **fino al 2026**. La pagina 2027 il codice di oggi non la legge prima del 1° gennaio 2027.
+- `data/storico/duke.json` lo usa anche `storico/verifica_anni.py` (giro Già pubblici) per confermare gli anni delle opere libere solo negli USA.
+- `scripts/duke_pagine.py` **non carica niente**: scarica le pagine 2019-2026 in `docs/stima-sito/duke/` solo per misurare (confronti dello Storico, 19/11/2026). Anche `scripts/prova_*_duke.py` e `scripts/diagnosi_duke.py` sono prove.
+
+**Come si carica a mano (oggi non c'è un pulsante pronto).**
+1. Serve un passo piccolo, da far girare su GitHub (dal computer di lavoro la Duke non si raggiunge): dalla cartella `storico/`, `python -c "import duke; duke.carica(2027)"`. Legge le pagine fino al 2027, cerca i 19 libri in Wikidata e aggiorna solo `data/storico/duke.json`. Le pagine del sito non cambiano.
+2. Controllo a mano dei libri non trovati in Wikidata (entrerebbero senza codice, con un autore «duke-a-…»).
+3. Le pagine cambiano solo al giro successivo che le rifà, con la fotografia dello stato che blocca i cambi non attesi.
+
+**Da verificare (non trovato nel codice):** se il giro di Capodanno porta i libri Duke dell'anno nuovo dentro Già pubblici. Già pubblici è congelato (`storico/congela.py`) e le opere nuove entrano «dalle liste del sito»; non ho trovato un passo che legga la Duke in `capodanno.yml`.
+
 ## Com'è oggi
 
 | Giro | Quando |
