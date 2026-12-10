@@ -1866,3 +1866,9 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - **Prova a vuoto di aggiorna.yml con data finta 1/1/2027:** descritta a Marco, **non lanciata**: aspetta il suo ok.
 - Nota: la modifica delle frecce degli scaffali, messa da parte il 30/11 in attesa dell'ok, era nel vecchio spazio di lavoro, che è stato sostituito: va rifatta (è piccola).
 
+## 10/12/2026 — Sito fermo dal 4/12: la pubblicazione su GitHub falliva (ok di Marco)
+- **Problema:** dal 4/12 tutte le pubblicazioni di GitHub Pages fallivano (11 su 11). GitHub passava tutto il repository a Jekyll, che legge anche la documentazione: nella voce del 4/12 di questo registro c'erano due graffe aperte, che Jekyll scambia per un comando non chiuso. Il sito restava alla versione del 3/12 (fuori: i 7 cambi di Già pubblici approvati il 4/12).
+- **Correzione:** aggiunto il file `.nojekyll`: GitHub pubblica i file così come sono, senza passarli a Jekyll, quindi nessun testo della documentazione può più bloccare il sito. Nessuna pagina del sito aveva l'intestazione che Jekyll elabora: le pagine escono identiche. Prima pubblicazione dopo la correzione: verde (10/12, 10:12).
+- **Effetto in più:** Jekyll scartava i file che iniziano con «_»: `data/storico/ricerca/_.json` (ricerca di Già pubblici per i titoli che iniziano con un numero o un segno) non era online. Ora lo è.
+- **Cosa sparisce:** le copie HTML dei file di documentazione (docs/*.md) che Jekyll creava; il sito non le collega (i link vanno a GitHub).
+
