@@ -1916,3 +1916,11 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Fotografia dello stato: ha segnalato cambi (uscita 1): con i dati nuovi è atteso, e nel giro vero vuol dire cambi da approvare da Marco prima di pubblicare. Il dettaglio non è leggibile da qui (il pacchetto dei risultati non si scarica dallo spazio di lavoro; nel log c'è solo l'esito).
 - Il seconda fonte sugli anni di morte ha tolto o spostato autori con anni in disaccordo (es. Hanns Gobsch da 2028 a 2029; Gaetano Salvemini e Tokutomi Sohō aggiunti a 2028 dalle verifiche a mano).
 
+## 12/12/2026 — Revisione del sito con Modern Web Guidance (solo lettura, ok di Marco)
+- Guida: repository pubblico GoogleChrome/modern-web-guidance (le stesse schede del plugin, che Marco non trovava da installare), letta qui; nessuna modifica al sito.
+- Pagine guardate: home, scheda H. G. Wells, Italia, Già pubblici, pagina 2027.
+- Gravi: (1) menu del telefono: chiuso resta raggiungibile da tastiera, aperto non porta lo stato attivo dentro e lascia attiva la pagina sotto; il tasto MENU non dice se è aperto (scheda navigation-drawer: dialog con showModal). (2) Ritratto in cima alle schede autore: senza larghezza e altezza, senza priorità alta, preso da Wikimedia con un reindirizzamento (schede performance e optimize-image-priority).
+- Medi: (3) Già pubblici e pagine dei paesi costruiti dal programma nel browser (Già pubblici: 378 parole nell'HTML, 73 KB di dati; Italia: 164 KB di dati nella pagina). (4) Caratteri EB Garamond in .woff da 92-158 KB invece di .woff2. 
+- Bassi: (5) regole.js in testa alla home senza defer; (6) menu «Seguici» e lingue fatti a mano invece del popover del browser; (7) immagini piccole senza misure.
+- Già a posto: caratteri con font-display optional e precaricati, movimento ridotto rispettato, frecce con etichetta, lingua della pagina dichiarata.
+
