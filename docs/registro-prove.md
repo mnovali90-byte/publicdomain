@@ -1938,3 +1938,4 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Prova nel browser (telefono, 7 pagine di 6 famiglie: calendario, come funziona DE, scheda, Già pubblici, Italia, home IT ed EN): menu chiuso mai raggiunto col tasto Tab; aperto: stato attivo su Chiudi, pagina sotto inerte, Tab resta nel menu; Esc chiude e torna su MENU; aria-expanded false/true/false. Aperto e chiuso due volte di fila; i link del menu funzionano. Computer: testata invariata.
 - Controlli: prova_regole tutti a 0; frasi 0; controllo_pagine 0 errori; fotografia 0 cambi; controllo_spazi avvisi di sempre.
 
+- 16/12/2026: punto 1 pubblicato (ok di Marco), pubblicazione verde.
