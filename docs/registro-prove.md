@@ -1930,4 +1930,11 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Fatto (scripts/pagine.py): ritratto con fetchpriority="high"; misura chiesta 960 (standard) invece di 800 (non standard, che Commons arrotondava a 960); collegamenti anticipati (preconnect) a commons.wikimedia.org e upload.wikimedia.org solo nelle schede con ritratto (1.152).
 - Controlli: prova_regole tutti a 0; frasi 0; controllo_pagine 0 errori; fotografia 0 cambi; controllo_spazi avvisi di sempre. Grafica uguale su computer e telefono, anche col menu aperto (da qui le foto di Wikimedia non si caricano: rete non permessa).
 - Da segnalare a Marco: le altre immagini del sito chiedono misure non standard (opere 480, ritratti di Già pubblici 240, altri 400): stesso rischio di limiti da Wikimedia. Da correggere nei dati (scripts/opere.py, storico/ritratti.py, scripts/arricchisci.py).
+- 16/12/2026: punto 2 pubblicato (ok di Marco), pubblicazione verde.
+
+## 16/12/2026 — Punto 1 della revisione Modern Web Guidance: menu del telefono (in attesa dell'ok di Marco)
+- Come: una regola sola in scripts/lingue.py (sistema_menu_html, nel passaggio finale sistema_instagram) per tutte le famiglie di pagine, che aprono il menu in due modi (.menu.on o body.menu-on). Il menu diventa una finestra modale come chiede la scheda ui-components/navigation-drawer.md: role="dialog" aria-modal; chiuso è inerte (la tastiera non ci entra); aperto rende inerte la pagina sotto e porta lo stato attivo su «Chiudi»; Esc chiude e riporta lo stato attivo su MENU; MENU ha aria-controls e aria-expanded. Non riscritto come <dialog>: stessa resa per chi usa tastiera e lettori di schermo, grafica e animazione invariate.
+- Pagine: 1.509 su 1.509 con il menu.
+- Prova nel browser (telefono, 7 pagine di 6 famiglie: calendario, come funziona DE, scheda, Già pubblici, Italia, home IT ed EN): menu chiuso mai raggiunto col tasto Tab; aperto: stato attivo su Chiudi, pagina sotto inerte, Tab resta nel menu; Esc chiude e torna su MENU; aria-expanded false/true/false. Aperto e chiuso due volte di fila; i link del menu funzionano. Computer: testata invariata.
+- Controlli: prova_regole tutti a 0; frasi 0; controllo_pagine 0 errori; fotografia 0 cambi; controllo_spazi avvisi di sempre.
 

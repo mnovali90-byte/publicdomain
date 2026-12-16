@@ -432,10 +432,10 @@ dialog#finestra::backdrop{background:rgba(12,12,16,.5)}
     <nav id="navigazione" data-ta="navAria" aria-label="Navigazione"><a href="#/2027" class="on" aria-current="true"><span>2027</span></a><a href="/gia-pubblici/"><span>Già pubblici</span></a><a href="/pubblico-dominio/"><span>Per paese</span></a></nav>
     <button class="mine" id="mineBtn" type="button"><span data-t="mieiBreve">I miei</span><b id="mineN">0</b></button>
     <span class="lang" id="lingue-tasti"></span><div class="lng" id="lng"><button type="button" class="lng-b" aria-haspopup="true" aria-expanded="false">IT <span>▾</span></button><span class="lng-l"><a aria-current="true" lang="it">IT</a><a href="/en/public-domain/united-kingdom/" hreflang="en" lang="en">EN</a><a href="/de/gemeinfrei/vereinigtes-koenigreich/" hreflang="de" lang="de">DE</a><a href="/fr/domaine-public/royaume-uni/" hreflang="fr" lang="fr">FR</a><a href="/es/dominio-publico/reino-unido/" hreflang="es" lang="es">ES</a></span></div>
-    <div class="soc"><button type="button" class="soc-b" aria-haspopup="true" aria-expanded="false">Seguici <span>▾</span></button><span class="soc-l"><a href="https://www.instagram.com/publicdomainradar" rel="noopener" target="_blank">Instagram ↗</a><a href="https://www.tiktok.com/@publicdomainradar" rel="noopener" target="_blank">TikTok ↗</a></span></div><button id="mbtn" type="button">MENU</button>
+    <div class="soc"><button type="button" class="soc-b" aria-haspopup="true" aria-expanded="false">Seguici <span>▾</span></button><span class="soc-l"><a href="https://www.instagram.com/publicdomainradar" rel="noopener" target="_blank">Instagram ↗</a><a href="https://www.tiktok.com/@publicdomainradar" rel="noopener" target="_blank">TikTok ↗</a></span></div><button id="mbtn" type="button" aria-controls="menu" aria-expanded="false">MENU</button>
   </div>
 </header>
-<div class="menu" id="menu"><button class="x" id="mx" type="button" data-t="chiudiM">Chiudi</button>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu"><button class="x" id="mx" type="button" data-t="chiudiM">Chiudi</button>
   <!-- 25/11/2026: menu già scritto nell'HTML (lo stesso che ridisegna il programma), visibile a Google e alle AI -->
   <nav id="menu-nav"><a href="/it/"><span>Home</span></a><a href="/pubblico-dominio-2027/"><span>2027: chi diventa libero</span></a><a href="/gia-pubblici/"><span>Già pubblici</span></a><a href="/pubblico-dominio/"><span>Per paese</span></a><a href="/calendario/2027/"><span>Anniversari 2027</span></a><a href="/come-funziona/"><span>Come funziona</span></a><a href="/shop/"><span>Shop</span></a><a class="ig-menu" href="https://www.instagram.com/publicdomainradar" rel="noopener" target="_blank"><span>Instagram ↗</span></a><a class="tt-menu" href="https://www.tiktok.com/@publicdomainradar" rel="noopener" target="_blank"><span>TikTok ↗</span></a></nav>
   <div class="ml" id="menu-lingue"></div>
@@ -2312,5 +2312,12 @@ avvia();
 })();
 </script>
 <noscript><style>#elenco li[hidden]{display:grid!important;opacity:1;animation:none}</style><p style="padding:24px">Questa pagina ha bisogno di JavaScript per mostrare gli autori.</p></noscript>
-<script>(()=>{const s=document.querySelector('.soc');if(!s)return;const b=s.querySelector('.soc-b');b.onclick=e=>{e.stopPropagation();const o=s.classList.toggle('on');b.setAttribute('aria-expanded',o)};document.addEventListener('click',()=>{s.classList.remove('on');b.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){s.classList.remove('on');b.setAttribute('aria-expanded','false')}})})();</script></body>
+<script>(()=>{const s=document.querySelector('.soc');if(!s)return;const b=s.querySelector('.soc-b');b.onclick=e=>{e.stopPropagation();const o=s.classList.toggle('on');b.setAttribute('aria-expanded',o)};document.addEventListener('click',()=>{s.classList.remove('on');b.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){s.classList.remove('on');b.setAttribute('aria-expanded','false')}})})();</script><script id="menu-a11y">(()=>{const m=document.getElementById('menu'),b=document.getElementById('mbtn');if(!m||!b)return;const x=document.getElementById('mx');let aperto=null;
+const ora=()=>m.classList.contains('on')||document.body.classList.contains('menu-on');
+const fuori=()=>[...document.body.children].filter(e=>e!==m&&!e.contains(m)&&e.tagName!=='SCRIPT'&&e.tagName!=='STYLE');
+function agg(){const o=ora();if(o===aperto)return;const dentro=m.contains(document.activeElement);aperto=o;m.inert=!o;b.setAttribute('aria-expanded',String(o));
+fuori().forEach(e=>{if(o){if(!e.inert){e.inert=true;e.dataset.menuInert='1';}}else if(e.dataset.menuInert){e.inert=false;delete e.dataset.menuInert;}});
+if(o){(x||m).focus({preventScroll:true});}else if(dentro){b.focus({preventScroll:true});}}
+new MutationObserver(agg).observe(m,{attributes:true,attributeFilter:['class']});new MutationObserver(agg).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ora()){if(x)x.click();else{m.classList.remove('on');document.body.classList.remove('menu-on');}}});agg();})();</script></body>
 </html>

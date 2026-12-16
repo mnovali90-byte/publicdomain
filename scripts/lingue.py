@@ -256,6 +256,36 @@ def tasto_social(lang):
             f'<span class="soc-l"><a href="{INSTAGRAM}" rel="noopener" target="_blank">Instagram ↗</a><a href="{TIKTOK}" rel="noopener" target="_blank">TikTok ↗</a></span></div>')
 
 
+# 16/12/2026 (revisione Modern Web Guidance, punto 1, ok di Marco): il menu a tutto schermo del telefono si comporta come
+# una finestra modale (ui-components/navigation-drawer.md): chiuso non si raggiunge con la tastiera (inert), aperto porta
+# lo stato attivo sul tasto «Chiudi», rende inerte la pagina sotto, si chiude con Esc e riporta lo stato attivo su MENU;
+# il tasto MENU dice se il menu è aperto (aria-expanded). Una regola sola per tutte le famiglie di pagine (home e paesi,
+# schede, calendario, Già pubblici), che aprono il menu in due modi diversi (.menu.on o body.menu-on): la grafica non cambia.
+_MENU_JS = """<script id="menu-a11y">(()=>{const m=document.getElementById('menu'),b=document.getElementById('mbtn');if(!m||!b)return;const x=document.getElementById('mx');let aperto=null;
+const ora=()=>m.classList.contains('on')||document.body.classList.contains('menu-on');
+const fuori=()=>[...document.body.children].filter(e=>e!==m&&!e.contains(m)&&e.tagName!=='SCRIPT'&&e.tagName!=='STYLE');
+function agg(){const o=ora();if(o===aperto)return;const dentro=m.contains(document.activeElement);aperto=o;m.inert=!o;b.setAttribute('aria-expanded',String(o));
+fuori().forEach(e=>{if(o){if(!e.inert){e.inert=true;e.dataset.menuInert='1';}}else if(e.dataset.menuInert){e.inert=false;delete e.dataset.menuInert;}});
+if(o){(x||m).focus({preventScroll:true});}else if(dentro){b.focus({preventScroll:true});}}
+new MutationObserver(agg).observe(m,{attributes:true,attributeFilter:['class']});new MutationObserver(agg).observe(document.body,{attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ora()){if(x)x.click();else{m.classList.remove('on');document.body.classList.remove('menu-on');}}});agg();})();</script>"""
+
+
+def sistema_menu_html(h):
+    """Accessibilità del menu del telefono (idempotente). Restituisce l'HTML aggiornato."""
+    if '<button id="mbtn"' not in h or 'id="menu"' not in h:
+        return h
+    if 'aria-controls="menu"' not in h:
+        h = h.replace('<button id="mbtn" type="button"', '<button id="mbtn" type="button" aria-controls="menu" aria-expanded="false"', 1)
+    if 'id="menu" role="dialog"' not in h:
+        h = h.replace('<div class="menu" id="menu"', '<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu"', 1)
+    if 'id="menu-a11y"' not in h:
+        i = h.rfind("</body>")
+        if i > 0:
+            h = h[:i] + _MENU_JS + h[i:]
+    return h
+
+
 def sistema_instagram(radice):
     import re as _re
     radice = Path(radice)
@@ -293,6 +323,7 @@ def sistema_instagram(radice):
         h2 = _re.sub(r'<style id="ig-css">.*?</style>', lambda m: _IG_CSS, h2, count=1, flags=_re.S)
         if 'id="ig-css"' not in h2 and "</head>" in h2:
             h2 = h2.replace("</head>", _IG_CSS + "</head>", 1)
+        h2 = sistema_menu_html(h2)   # menu del telefono accessibile (16/12/2026)
         if h2 != h:
             f.write_text(h2, encoding="utf-8")
             n += 1
