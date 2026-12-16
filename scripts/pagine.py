@@ -991,7 +991,11 @@ def titolo_corto(t):
     return t[:-len(coda)] if len(t) > 60 and t.endswith(coda) else t
 
 
-def testa_scheda(lang, titolo, descr, url, alterne_, jsonld, altra, cnt, og_tipo="profile", css_extra="", main_cls="", body_cls=""):
+# 16/12/2026: collegamenti anticipati ai server di Wikimedia per il ritratto (Special:FilePath rimanda a upload.wikimedia.org)
+PRECONNETTI_RITRATTO = '<link rel="preconnect" href="https://commons.wikimedia.org">\n<link rel="preconnect" href="https://upload.wikimedia.org">\n'
+
+
+def testa_scheda(lang, titolo, descr, url, alterne_, jsonld, altra, cnt, og_tipo="profile", css_extra="", main_cls="", body_cls="", ritratto=False):
     it = lang == "it"
     menu = "".join(f'<a href="{h}"><span>{esc(t)}</span></a>' for h, t in _menu_link(lang))
     return f"""<!doctype html>
@@ -1010,7 +1014,7 @@ def testa_scheda(lang, titolo, descr, url, alterne_, jsonld, altra, cnt, og_tipo
 <meta property="og:description" content="{descr}">
 <meta name="twitter:card" content="summary">
 {jsonld}
-<link rel="preload" href="/assets/fonts/big-shoulders-display-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+{PRECONNETTI_RITRATTO if ritratto else ""}<link rel="preload" href="/assets/fonts/big-shoulders-display-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/assets/fonts/fonts.css" rel="stylesheet">
 <style>{CSS_SCHEDA}{css_extra}{L.CSS_SELETTORE if 'id="lng"' in altra else ""}{L.CSS_LINGUA if lang in L.NUOVE else ""}</style>
 <script>document.documentElement.classList.add('js')</script>
@@ -1188,7 +1192,10 @@ def scheda_nuova(a, lang, bd):
             meta.append(dd)
     foto = a.get("foto") or {}
     if foto.get("url"):
-        ph = f'<div class="ph"><img src="{esc(re.sub(r"width=\d+", "width=800", foto["url"]))}" alt="{T("Ritratto di", "Portrait of")} {esc(nome)}"></div>'
+        # 16/12/2026 (revisione Modern Web Guidance, ok di Marco): il ritratto è la cosa più grande in cima alla scheda,
+        # quindi priorità alta (performance/optimize-image-priority); 960 è una misura standard di Wikimedia (800 non lo
+        # è: Commons la arrotonda a 960 e limita le misure non standard). La cornice .ph ha già aspect-ratio 4/5: niente salti.
+        ph = f'<div class="ph"><img src="{esc(re.sub(r"width=\d+", "width=960", foto["url"]))}" alt="{T("Ritratto di", "Portrait of")} {esc(nome)}" fetchpriority="high"></div>'
         cap = " · ".join(x for x in (pulisci(foto.get("autore")), pulisci(foto.get("licenza"))) if x)
         pag = f' · <a href="{esc(foto["pagina"])}" rel="noopener">Wikimedia Commons</a>' if foto.get("pagina") else ""
         ph += f'<p class="cap">{T("Foto", "Photo")}: {esc(cap)}{pag}</p>'
@@ -1488,7 +1495,7 @@ def pagina_autore(a, slug, lang, ha_altra):
     cnt = (testo_l(lang, '{nome} · libero dal {v1}', '{nome} · free from {v1}', nome=nome, v1=data_l(lang, R.anno_libero(D, 'it'))))
     alt_l = (L.hreflang({l: "/" + PERCORSO[l] + f"/{slug}/" for l in lingue_a}, SITO, x_default=False)
              if len(lingue_a) > 2 else (alterne(lang, slug) if ha_altra else ""))
-    out = [testa_scheda(lang, esc(titolo), esc(descr), url, alt_l, jsonld, altra, cnt)
+    out = [testa_scheda(lang, esc(titolo), esc(descr), url, alt_l, jsonld, altra, cnt, ritratto=bool((a.get("foto") or {}).get("url")))
            .replace("@@MARCHIO_S@@", marchio_html(56).replace('<span class="pdr" style="--w:56px">', "").rsplit("</span>", 1)[0])]
     out.append(scheda_nuova(a, lang, bd))
     out.append(piede_scheda(lang))

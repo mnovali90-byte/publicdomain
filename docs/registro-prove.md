@@ -1924,3 +1924,10 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Bassi: (5) regole.js in testa alla home senza defer; (6) menu «Seguici» e lingue fatti a mano invece del popover del browser; (7) immagini piccole senza misure.
 - Già a posto: caratteri con font-display optional e precaricati, movimento ridotto rispettato, frecce con etichetta, lingua della pagina dichiarata.
 
+## 16/12/2026 — Punto 2 della revisione Modern Web Guidance: ritratto delle schede autore (in attesa dell'ok di Marco)
+- Rilettura prima di correggere: la cornice del ritratto (.ph) ha già aspect-ratio 4/5 e l'immagine la riempie, quindi la pagina NON salta mentre il ritratto arriva: il 12/12 avevo scritto il contrario, sbagliando. Le misure sull'immagine non servono.
+- Indirizzo diretto upload.wikimedia.org: NON fatto. Wikimedia limita le misure di miniatura non standard (standard: 20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840 px; mediawiki.org «Common thumbnail sizes»; phabricator T402792, T414805), e un indirizzo diretto con misura più grande dell'originale non funziona. Special:FilePath invece arrotonda alla misura standard e gestisce gli originali piccoli: resta.
+- Fatto (scripts/pagine.py): ritratto con fetchpriority="high"; misura chiesta 960 (standard) invece di 800 (non standard, che Commons arrotondava a 960); collegamenti anticipati (preconnect) a commons.wikimedia.org e upload.wikimedia.org solo nelle schede con ritratto (1.152).
+- Controlli: prova_regole tutti a 0; frasi 0; controllo_pagine 0 errori; fotografia 0 cambi; controllo_spazi avvisi di sempre. Grafica uguale su computer e telefono, anche col menu aperto (da qui le foto di Wikimedia non si caricano: rete non permessa).
+- Da segnalare a Marco: le altre immagini del sito chiedono misure non standard (opere 480, ritratti di Già pubblici 240, altri 400): stesso rischio di limiti da Wikimedia. Da correggere nei dati (scripts/opere.py, storico/ritratti.py, scripts/arricchisci.py).
+
