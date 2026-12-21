@@ -1939,3 +1939,12 @@ che resta un obiettivo da verificare dopo con un campione casuale più grande.
 - Controlli: prova_regole tutti a 0; frasi 0; controllo_pagine 0 errori; fotografia 0 cambi; controllo_spazi avvisi di sempre.
 
 - 16/12/2026: punto 1 pubblicato (ok di Marco), pubblicazione verde.
+
+## 21/12/2026 — Duke 2027 contro la lista USA 2027 del sito (promemoria del 23/11; nel blocco: solo confronto)
+- Niente scaricato di nuovo: la pagina Duke 2027 era già nei dati dal 10/12 (data/storico/duke.json, 16 libri letti su 19). Confronto con data/us-2027.json (155 opere del 1931), per codice Wikidata e per titolo.
+- Nella nostra lista: 9 su 16 (The Good Earth, The Waves, Sanctuary, The Road Back, The Joy of Cooking, The Sittaford Mystery, The Glass Key, The Secret at Shadow Ranch e la stessa Buck).
+- Non nella lista ma in Wikidata: 3 (The Living Shadow Q7747893, Cavalcade Q5054741, Echoes of the Jazz Age Q118906330). Motivo da verificare (criteri della lista o dati mancanti in Wikidata).
+- Non in Wikidata: 5 (Babar con titolo francese, Boners, Death and Taxes, Mourning Becomes Electra, Oh Yeah?), come da diagnosi del 10/12. Non letti dal programma: 3 (More Boners, The Secret of Red Gate Farm, Post-Mortem).
+- Errori gravi (opera data libera quando non lo è): 0. La Duke non contraddice nessuna opera della nostra lista. Errori medi: opere famose del 1931 che mancano dalla lista (3 + i 3 persi dal programma). Nessun cambio al sito: tutto aspetta l'8 gennaio.
+- Prova a vuoto di «Aggiorna autori» (scadenza 20/12): fatta il 10/12, tutta verde (voce sopra).
+
